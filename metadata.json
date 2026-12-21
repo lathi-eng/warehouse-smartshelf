@@ -1,0 +1,6 @@
+{
+  "name": "SmartShelf",
+  "description": "Industrial warehouse shelf allocation, Division A–D capacity validation, 2D rack management, multilingual Voice AI handover assistant, and Firebase-authenticated staff shift tracking.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

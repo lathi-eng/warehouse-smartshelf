@@ -1,0 +1,2511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartShelf — Warehouse Shelf Allocation</title>
+  <meta name="description" content="SmartShelf industrial warehouse shelf allocation, Division A–D capacity validation, 2D rack management, multilingual Voice AI handover assistant, and Firebase-authenticated staff shift tracking." />
+  <meta property="og:title" content="SmartShelf — Warehouse Shelf Allocation" />
+  <meta property="og:description" content="SmartShelf industrial warehouse shelf allocation, Division A–D capacity validation, 2D rack management, multilingual Voice AI handover assistant, and Firebase-authenticated staff shift tracking." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="auth-gate-banner" id="authGate" style="display:none">
+    <div class="auth-spinner"></div>
+    <span>Verifying session with Firebase Auth...</span>
+  </div>
+  <!-- Scroll-Driven Freight Showcase Hero -->
+  <div class="kv-track" id="showcaseHero">
+    <header class="kv-nav">
+      <a href="#top" onclick="event.preventDefault();window.scrollTo({top:0,behavior:'smooth'})" class="kv-brand">SmartShelf</a>
+      <nav class="kv-nav-links" aria-label="Primary navigation">
+        <button type="button" onclick="scrollToKvServices()" class="kv-nav-link">Services</button>
+        <button type="button" onclick="openShowcaseLogin('staff')" class="kv-nav-link">Staff Sign In</button>
+        <button type="button" onclick="openShowcaseLogin('owner')" class="kv-nav-link">Owner Portal</button>
+      </nav>
+      <div class="kv-nav-actions">
+        <button type="button" onclick="openShowcaseLogin('owner')" class="kv-nav-mobile-owner">Owner</button>
+        <button type="button" onclick="openShowcaseLogin('staff')" class="kv-nav-cta">Open Workspace</button>
+      </div>
+    </header>
+
+    <div class="kv-scene">
+      <div class="kv-scene-bg-band" id="kvBgBand" style="top:82.9%"></div>
+      <video
+        id="kvVideo"
+        class="kv-video"
+        poster="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/2307e4bf-be39-42b4-b579-e168aeccabf0.jpg"
+        muted
+        playsinline
+        preload="auto"
+      ></video>
+
+      <div class="kv-giant-wrap" id="kvGiantWrap" style="opacity:0">
+        <div class="kv-giant" id="kvGiant">OUR SERVICES</div>
+      </div>
+
+      <!-- First-Screen Prominent Hero Block -->
+      <div class="kv-hero-intro" id="kvHeroIntro">
+        <div class="kv-hero-panel">
+          <div class="kv-hero-kicker">
+            <span>Team WAVE</span>
+            <span aria-hidden="true">·</span>
+            <span>Divisions A–D</span>
+            <span aria-hidden="true">·</span>
+            <span>Warehouse Operations</span>
+          </div>
+          <h1 class="kv-hero-headline">
+            SMART STORAGE.<br />
+            <span class="cobalt">CLEAR VISIBILITY.</span>
+          </h1>
+          <p class="kv-hero-sub">
+            Validate per-pack dimensions across Divisions A–D, map live 2D rack capacity, and log every staff shift with full owner oversight.
+          </p>
+          <div class="kv-hero-actions">
+            <button type="button" onclick="openShowcaseLogin('staff')" class="kv-hero-btn-primary">
+              <span>Staff Sign In →</span>
+            </button>
+            <button type="button" onclick="openShowcaseLogin('owner')" class="kv-hero-btn-secondary">
+              <span>Owner Portal</span>
+            </button>
+            <button type="button" onclick="scrollToKvServices()" class="kv-hero-btn-ghost">
+              <span>Services ↓</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kv-speed" id="kvSpeed" style="opacity:0">00 KM/H</div>
+
+      <div class="kv-scroll-cue" id="kvScrollCue">
+        <span>SCROLL TO EXPLORE SERVICES ↓</span>
+      </div>
+
+      <div class="kv-band" id="kvBand" style="opacity:0;pointer-events:none">
+        <div class="kv-strip" id="kvStrip">
+          <div class="kv-lead">
+            <h2 class="kv-lead-title">
+              EVERYTHING YOUR<br />
+              WAREHOUSE NEEDS.<br />
+              <span class="cobalt">UNDER ONE SYSTEM.</span>
+            </h2>
+            <div class="kv-lead-copy">
+              <p>From receiving to division validation, from 2D rack elevation to final dispatch, SmartShelf brings structured engineering discipline to every storage bay.</p>
+              <p>Swipe or drag horizontally to inspect every capability — or sign in directly to manage shelves and staff shifts.</p>
+            </div>
+          </div>
+
+          <div class="kv-cards">
+            <article class="kv-card">
+              <svg class="kv-card-icon" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M19 4L33 11.5V26.5L19 34L5 26.5V11.5L19 4Z" />
+                <path d="M5 11.5L19 19L33 11.5" />
+                <path d="M19 19V34" />
+              </svg>
+              <h3 class="kv-card-title">DIVISION A–D<br />BOUNDS</h3>
+              <p class="kv-card-desc">Automated per-pack length, width, height, and weight checks enforce structural safety across Divisions A through D.</p>
+            </article>
+            <article class="kv-card">
+              <svg class="kv-card-icon" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="4" y="5" width="30" height="28" rx="2" />
+                <path d="M4 14H34M4 23H34M14 5V33M24 5V33" />
+              </svg>
+              <h3 class="kv-card-title">2D RACK<br />MAPPING</h3>
+              <p class="kv-card-desc">Interactive volumetric bay elevation renders live SKU fill segments, free capacity, and instant bay inspection.</p>
+            </article>
+            <article class="kv-card">
+              <svg class="kv-card-icon" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="19" cy="19" r="14" />
+                <path d="M23.5 14.5L16.5 16.5L14.5 23.5L21.5 21.5L23.5 14.5Z" />
+              </svg>
+              <h3 class="kv-card-title">SMART<br />ALLOCATION</h3>
+              <p class="kv-card-desc">Ranked shelf matching and multi-bay split plans optimize easy-access bays for high-priority stock.</p>
+            </article>
+            <article class="kv-card">
+              <svg class="kv-card-icon" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M6 13H29M24 8L29 13L24 18" />
+                <path d="M32 25H9M14 20L9 25L14 30" />
+              </svg>
+              <h3 class="kv-card-title">STOCK<br />MOVEMENTS</h3>
+              <p class="kv-card-desc">Every allocation, carton quantity adjustment, and dispatch removal writes to a persistent warehouse ledger.</p>
+            </article>
+            <article class="kv-card">
+              <svg class="kv-card-icon" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="8" y="6" width="22" height="27" rx="2" />
+                <path d="M14 6V4H24V6" />
+                <path d="M13 15H25M13 21H25M13 27H20" />
+              </svg>
+              <h3 class="kv-card-title">STAFF SHIFT<br />TRACKER</h3>
+              <p class="kv-card-desc">Mandatory logout handover notes, session timestamps, and a dedicated Owner Portal for shift oversight.</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="kv-bottom-bar" id="kvBottomBar">
+          <button type="button" onclick="nudgeKvStrip(-320)" aria-label="Slide services left" class="kv-arrow-btn">‹</button>
+          <button type="button" onclick="nudgeKvStrip(320)" aria-label="Slide services right" class="kv-arrow-btn">›</button>
+          <button type="button" onclick="openShowcaseLogin('owner')" class="kv-outline-btn">Owner Portal</button>
+          <button type="button" onclick="openShowcaseLogin('staff')" class="kv-cobalt-btn">Staff Sign In →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app" id="appShell" style="display:none">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brandmark">S</div>
+        <div class="brandtext">
+          <strong>SmartShelf</strong>
+          <small id="sidebarRoleLabel">TEAM WAVE · IDT LAB</small>
+        </div>
+      </div>
+      <div class="navlabel">WORKSPACE</div>
+      <nav class="nav">
+        <button id="ownerNavBtn" data-view="ownerTracker" style="display:none"><span class="ico">☷</span><span class="navtext">Staff Tracker</span><span class="navbadge" id="navActiveStaffBadge"></span></button>
+        <button class="active" data-view="dashboard"><span class="ico">▦</span><span class="navtext">Dashboard</span></button>
+        <button data-view="products"><span class="ico">▣</span><span class="navtext">Products</span></button>
+        <button data-view="shelves"><span class="ico">▤</span><span class="navtext">Shelf Management</span></button>
+        <button data-view="allocation"><span class="ico">✦</span><span class="navtext">Smart Allocation</span></button>
+        <button data-view="movements"><span class="ico">↔</span><span class="navtext">Stock Movements</span></button>
+        <button data-view="alerts"><span class="ico">!</span><span class="navtext">Alerts</span><span class="navbadge" id="navAlertBadge"></span></button>
+      </nav>
+      <div class="sidebar-foot">
+        <button type="button" class="showcase-btn" onclick="openShowcasePreview()">✦ Freight Showcase</button>
+        <b>Smart storage. Clear visibility.</b>
+        Division A–D shelf allocation system.<br /><br />© 2026 Team WAVE
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb">Workspace <span aria-hidden="true">/</span> <b id="crumb">Dashboard</b></div>
+        <div class="topright">
+          <button class="catchip" onclick="openPicker()">
+            <span id="catIcon">📦</span>
+            <b id="catName">—</b>
+            <em>Switch</em>
+          </button>
+          <span class="auth-user-pill mono" id="topbarUserEmail"></span>
+          <button class="btn" onclick="handleLogoutClick()">Log out</button>
+          <div class="avatar" id="avatar" title="">TW</div>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- OWNER STAFF TRACKER -->
+        <section class="view" id="ownerTracker">
+          <div class="pagehead">
+            <div>
+              <div class="eyebrow">WAREHOUSE OWNER PORTAL</div>
+              <h1>Staff Activity &amp; Shift Tracker</h1>
+              <p>Monitor staff login times, logout timestamps, shift handover summaries, and live warehouse actions.</p>
+            </div>
+            <div class="actions">
+              <button class="btn" onclick="exportOwnerCsv()">Export CSV</button>
+              <button class="btn danger" onclick="clearOwnerHistory()">Clear History</button>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-top">Active staff now <span class="stat-icon">●</span></div>
+              <strong class="anton-num" id="ownerActiveCount">0</strong>
+              <small>Currently signed-in sessions</small>
+            </div>
+            <div class="stat">
+              <div class="stat-top">Total logged shifts <span class="stat-icon">▤</span></div>
+              <strong class="anton-num" id="ownerTotalShifts">0</strong>
+              <small>All recorded login/logout sessions</small>
+            </div>
+            <div class="stat">
+              <div class="stat-top">Staff actions tracked <span class="stat-icon">✦</span></div>
+              <strong class="anton-num" id="ownerTotalActions">0</strong>
+              <small>Inventory, shelf &amp; auth events</small>
+            </div>
+            <div class="stat">
+              <div class="stat-top">Avg shift duration <span class="stat-icon">◷</span></div>
+              <strong class="anton-num" id="ownerAvgDuration">—</strong>
+              <small>Across completed staff shifts</small>
+            </div>
+          </div>
+
+          <div class="filters">
+            <input class="field search" id="ownerSearch" placeholder="Search staff name, task, or summary..." oninput="renderOwnerTracker()" />
+            <select class="field" id="ownerStatusFilter" onchange="renderOwnerTracker()">
+              <option value="">All shift statuses</option>
+              <option value="Active">Active now</option>
+              <option value="Completed">Completed shifts</option>
+            </select>
+            <button class="btn" id="clearSessionFilterBtn" style="display:none" onclick="clearSessionFilter()">Clear session filter</button>
+          </div>
+
+          <div class="panel zonepanel">
+            <div class="panelhead">
+              <div>
+                <h2>Staff Login &amp; Logout History</h2>
+                <p>Click any shift row to filter the detailed activity feed below to that session.</p>
+              </div>
+              <span class="mono meta-text" id="ownerSessionCount">0 sessions</span>
+            </div>
+            <div class="tablewrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>STAFF MEMBER</th>
+                    <th>CATEGORY</th>
+                    <th>LOGIN TIME</th>
+                    <th>LOGOUT TIME</th>
+                    <th>DURATION</th>
+                    <th>STATUS</th>
+                    <th>WHAT THEY DID (LOGOUT SUMMARY)</th>
+                  </tr>
+                </thead>
+                <tbody id="ownerSessionsTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panelhead">
+              <div>
+                <h2>Detailed Staff Activity Feed</h2>
+                <p>Every login, product update, allocation, shelf change, and logout performed by staff.</p>
+              </div>
+              <select class="field" id="ownerActionFilter" onchange="renderOwnerTracker()">
+                <option value="">All action types</option>
+              </select>
+            </div>
+            <div class="tablewrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>TIMESTAMP</th>
+                    <th>STAFF MEMBER</th>
+                    <th>CATEGORY</th>
+                    <th>ACTION</th>
+                    <th>WHAT THEY DID</th>
+                  </tr>
+                </thead>
+                <tbody id="ownerActivityTable"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panelhead">
+              <div>
+                <h2>Team &amp; Access Management</h2>
+                <p>Grant or revoke Owner permissions and suspend or restore staff accounts. Changes enforce instantly in Firestore security rules.</p>
+              </div>
+            </div>
+            <div class="tablewrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ACCOUNT</th>
+                    <th>ROLE</th>
+                    <th>ACCESS STATUS</th>
+                    <th class="num">ACTION</th>
+                  </tr>
+                </thead>
+                <tbody id="ownerTeamTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- DASHBOARD -->
+        <section class="view active" id="dashboard">
+          <div class="pagehead">
+            <div>
+              <div class="eyebrow" id="dashEyebrow">WAREHOUSE OVERVIEW</div>
+              <h1 id="greet">Good day, Team WAVE</h1>
+              <p id="dashSub">Overview of active storage capacity and inventory status.</p>
+            </div>
+            <div class="actions">
+              <button class="btn" onclick="loadSampleData()">Load Sample Data</button>
+              <button class="btn" onclick="openModal('shelf')">+ Add shelf</button>
+              <button class="btn primary" onclick="openModal('product')">+ Add product</button>
+            </div>
+          </div>
+
+          <div class="rulebar" id="catBanner"></div>
+
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-top">Total products <span class="stat-icon">▣</span></div>
+              <strong class="anton-num" id="statProducts">0</strong>
+              <small id="statProductsSub">Products registered in system</small>
+            </div>
+            <div class="stat">
+              <div class="stat-top">Total shelves <span class="stat-icon">▤</span></div>
+              <strong class="anton-num" id="statShelves">0</strong>
+              <small>Configured storage bays across A–D</small>
+            </div>
+            <div class="stat">
+              <div class="stat-top">Occupied capacity <span class="stat-icon">◉</span></div>
+              <strong class="anton-num" id="statOccupied">0%</strong>
+              <small><em id="occupiedSub">0 packs stored</em></small>
+            </div>
+            <div class="stat">
+              <div class="stat-top">Available capacity <span class="stat-icon">⌂</span></div>
+              <strong class="anton-num" id="statAvailable">0%</strong>
+              <small>Volumetric shelf space still open</small>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="panel">
+              <div class="panelhead">
+                <div>
+                  <h2>Storage utilization</h2>
+                  <p>Aggregate volumetric load across configured bays</p>
+                </div>
+                <button class="linkbtn" onclick="go('shelves')">Open 2D Rack Map →</button>
+              </div>
+              <div class="capacity">
+                <div class="ring" id="capacityRing">
+                  <div><b class="mono" id="ringPct">0%</b><span>UTILIZED</span></div>
+                </div>
+                <div class="legend">
+                  <div class="legendrow"><span>Occupied capacity</span><b class="mono" id="usedUnits">0%</b></div>
+                  <div class="bar"><i id="usedBar" style="width:0%"></i></div>
+                  <div class="legendrow"><span>Available capacity</span><b class="mono" id="freeUnits">0%</b></div>
+                  <div class="bar"><i id="freeBar" style="width:0%;background:#475063"></i></div>
+                  <div class="legend-meta mono" id="volumeMeta">0 L used / 0 L total</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panelhead">
+                <div>
+                  <h2>Quick actions</h2>
+                  <p>Common warehouse workflows</p>
+                </div>
+              </div>
+              <div class="quicklist">
+                <button class="quick" onclick="openModal('product')"><div class="qico">▣</div><b>Add product</b><span>Register a new SKU</span></button>
+                <button class="quick" onclick="go('allocation')"><div class="qico">✦</div><b>Find a shelf</b><span>Rank bay matches</span></button>
+                <button class="quick" onclick="openModal('shelf')"><div class="qico">▤</div><b>Configure shelf</b><span>Add rack capacity</span></button>
+                <button class="quick" onclick="go('movements')"><div class="qico">↔</div><b>Track movement</b><span>View dispatch logs</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="panel">
+              <div class="panelhead">
+                <div>
+                  <h2>Recent products</h2>
+                  <p>Latest items added to your inventory</p>
+                </div>
+                <button class="linkbtn" onclick="go('products')">View all →</button>
+              </div>
+              <div class="tablewrap">
+                <table>
+                  <thead>
+                    <tr><th>PRODUCT</th><th>PACKS</th><th>LOCATION</th><th class="num">STATUS</th></tr>
+                  </thead>
+                  <tbody id="recentProducts"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panelhead">
+                <div>
+                  <h2>Attention required</h2>
+                  <p>Capacity and allocation alerts</p>
+                </div>
+                <button class="linkbtn" onclick="go('alerts')">All alerts →</button>
+              </div>
+              <div id="dashboardAlerts"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PRODUCTS -->
+        <section class="view" id="products">
+          <div class="pagehead">
+            <div>
+              <div class="eyebrow">INVENTORY CONTROL</div>
+              <h1>Product management</h1>
+              <p>Manage pack dimensions, bulk quantities, storage requirements, and shelf assignments.</p>
+            </div>
+            <button class="btn primary" onclick="openModal('product')">+ Add product</button>
+          </div>
+          <div class="panel">
+            <div class="filters">
+              <input class="field search" id="productSearch" placeholder="Search products..." oninput="renderProducts()" />
+              <span class="meta-text" id="catPill"></span>
+            </div>
+            <div class="tablewrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>PRODUCT</th>
+                    <th>SIZE OF 1 PACK</th>
+                    <th>BULK QUANTITY</th>
+                    <th>UNIT WT</th>
+                    <th>STORAGE</th>
+                    <th>PRIORITY</th>
+                    <th>LOCATION</th>
+                    <th>STATUS</th>
+                    <th class="num">ACTION</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SHELF MANAGEMENT -->
+        <section class="view" id="shelves">
+          <div class="pagehead">
+            <div>
+              <div class="eyebrow">STORAGE CONFIGURATION</div>
+              <h1>Shelf management</h1>
+              <p>Inspect the 2D warehouse rack map, monitor volumetric utilization, and verify division A–D limits.</p>
+            </div>
+            <button class="btn primary" onclick="openModal('shelf')">+ Add shelf</button>
+          </div>
+
+          <div class="panel zonepanel">
+            <div class="panelhead">
+              <div>
+                <h2>2D Warehouse Rack Map</h2>
+                <p>Visual bay elevation across Divisions A–D. Click any bay slot to inspect stored cargo and free volume.</p>
+              </div>
+              <div class="rack-legend">
+                <span class="leg-item"><i class="dot good"></i>Available</span>
+                <span class="leg-item"><i class="dot accent"></i>Partial</span>
+                <span class="leg-item"><i class="dot warn"></i>Near Full (85%+)</span>
+                <span class="leg-item"><i class="dot bad"></i>Full (100%)</span>
+              </div>
+            </div>
+            <div class="rack-layout">
+              <div class="rack-columns" id="rackGrid2D"></div>
+              <div class="rack-inspector" id="rackInspector"></div>
+            </div>
+          </div>
+
+          <div class="panel zonepanel">
+            <div class="panelhead">
+              <div>
+                <h2>Shelf division limits (A–D)</h2>
+                <p>Each division only accepts packs within these per-unit ranges. Bay capacity = length × width × height.</p>
+              </div>
+            </div>
+            <div class="tablewrap">
+              <table>
+                <thead>
+                  <tr><th>DIVISION</th><th>TYPE</th><th>LENGTH</th><th>WIDTH</th><th>HEIGHT</th><th>WEIGHT</th></tr>
+                </thead>
+                <tbody id="zoneLimits"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="filters">
+            <input class="field search" id="shelfSearch" placeholder="Search shelf ID..." oninput="renderShelves()" />
+            <select class="field" id="shelfStatus" onchange="renderShelves()">
+              <option value="">All shelf status</option>
+              <option value="Available">Available</option>
+              <option value="Full">Full</option>
+              <option value="Partial">Partially occupied</option>
+            </select>
+          </div>
+          <div class="shelfgrid" id="shelfGrid"></div>
+        </section>
+
+        <!-- SMART ALLOCATION -->
+        <section class="view" id="allocation">
+          <div class="pagehead">
+            <div>
+              <div class="eyebrow">INTELLIGENT MATCHING</div>
+              <h1>Smart allocation</h1>
+              <p>Evaluate storage conditions, division A–D bounds, free volume, and access priority to place inventory.</p>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="panel">
+              <div class="panelhead">
+                <div>
+                  <h2>Find a suitable shelf</h2>
+                  <p>Select a registered product to calculate shelf recommendations.</p>
+                </div>
+              </div>
+              <div class="formgroup">
+                <label>SELECT PRODUCT</label>
+                <select class="field" style="width:100%" id="allocateProduct" onchange="showRecommendations()"></select>
+              </div>
+              <div id="recommendations">
+                <div class="empty">Choose a product to see matching shelf recommendations.</div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panelhead">
+                <div>
+                  <h2>How matching works</h2>
+                  <p>Allocation validation rules enforced before placement</p>
+                </div>
+              </div>
+              <div class="alert"><div><b>1. Volume capacity validation</b><small>Total space of bulk packs (L × W × H × pack count) must fit within the bay’s free volume.</small></div></div>
+              <div class="alert"><div><b>2. Division A–D limits</b><small>Per-unit length, width, height, and weight must satisfy the division’s structural bounds.</small></div></div>
+              <div class="alert"><div><b>3. Storage condition</b><small>Category environment requirements must match the target bay’s storage condition.</small></div></div>
+              <div class="alert"><div><b>4. Access priority</b><small>High-priority SKUs rank Easy-access bays highest; low-priority bulk favors High-level tiers.</small></div></div>
+              <div class="alert"><div><b>5. Staff confirmation</b><small>All ranked suggestions and split plans require explicit staff confirmation.</small></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STOCK MOVEMENTS -->
+        <section class="view" id="movements">
+          <div class="pagehead">
+            <div>
+              <div class="eyebrow">INVENTORY ACTIVITY</div>
+              <h1>Stock movements</h1>
+              <p>Audit log of product allocations, pack updates, and removals from shelves.</p>
+            </div>
+            <button class="btn primary" onclick="openMovement()">+ Record movement</button>
+          </div>
+          <div class="panel">
+            <div class="tablewrap">
+              <table>
+                <thead>
+                  <tr><th>DATE &amp; TIME</th><th>PRODUCT</th><th>MOVEMENT</th><th>FROM / TO</th><th>NOTE</th></tr>
+                </thead>
+                <tbody id="movementTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ALERTS -->
+        <section class="view" id="alerts">
+          <div class="pagehead">
+            <div>
+              <div class="eyebrow">SYSTEM NOTIFICATIONS</div>
+              <h1>Alerts &amp; notifications</h1>
+              <p>Monitor full shelves, nearly full bays, and unallocated inventory waiting for placement.</p>
+            </div>
+          </div>
+          <div class="panel"><div id="allAlerts"></div></div>
+        </section>
+
+        <div class="footer-note">SmartShelf · Team WAVE · IDT Lab Project · Authenticated with Firebase Auth &amp; synced to Cloud Firestore</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- General Modal -->
+  <div class="modalback" id="modalback" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modalhead">
+        <h3 id="modalTitle">Add product</h3>
+        <button class="close" onclick="closeModal()">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Logout Shift Handover Modal -->
+  <div class="modalback" id="logoutModalBack" onclick="if(event.target===this)closeLogoutModal()">
+    <div class="modal">
+      <div class="modalhead">
+        <h3>Shift Handover &amp; Logout</h3>
+        <button class="close" onclick="closeLogoutModal()">×</button>
+      </div>
+      <div id="logoutMeta" class="rulebar" style="margin-bottom:12px"></div>
+      <div id="logoutSessionActions" style="margin-bottom:14px"></div>
+      <form onsubmit="submitStaffLogout(event)">
+        <div class="formgroup">
+          <label>WHAT DID YOU ACTUALLY DO DURING THIS SHIFT? *</label>
+          <textarea id="shiftSummaryInput" rows="3" required placeholder="e.g. Received 10 cartons, placed on A-01, and cleared B-02 for dispatch."></textarea>
+        </div>
+        <div id="logoutErr"></div>
+        <div class="modalactions">
+          <button type="button" class="btn" onclick="closeLogoutModal()">Stay signed in</button>
+          <button type="submit" class="btn primary">Submit &amp; Log out</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Login Modal Overlay -->
+  <div class="loginwrap" id="login" onclick="if(event.target===this)closeLoginModal()">
+    <div class="loginbox">
+      <div class="loginside">
+        <div class="brandmark">S</div>
+        <h2 class="anton-hero">SMART STORAGE.<br /><span style="color:#2f63ff">CLEAR VISIBILITY.</span></h2>
+        <p>Industrial shelf allocation with Division A–D dimension bounds, volumetric bay validation, and staff shift activity tracking.</p>
+        <small>TEAM WAVE · IDT LAB</small>
+        <button type="button" class="back-showcase-link" onclick="closeLoginModal()">← Back to Freight Showcase</button>
+      </div>
+      <div class="loginform">
+        <div class="eyebrow" id="loginRoleEyebrow">WAREHOUSE STAFF ACCESS</div>
+        <h1>Welcome back</h1>
+        <p id="loginRoleDesc">Sign in securely with your Google account to manage shelves, inventory, voice shift handovers, and hard-copy uploads.</p>
+        <div class="role-tabs">
+          <button type="button" class="role-tab active" id="tabStaff" onclick="setLoginRole('staff')">Warehouse Staff</button>
+          <button type="button" class="role-tab" id="tabOwner" onclick="setLoginRole('owner')">Warehouse Owner</button>
+        </div>
+        <div class="formgroup">
+          <label for="loginDisplayName">DISPLAY NAME (OPTIONAL)</label>
+          <input id="loginDisplayName" placeholder="Uses your Google name if left blank" autocomplete="name" />
+        </div>
+        <div class="formgroup" id="loginPasswordGroup">
+          <label for="loginPassword" id="loginPasswordLabel">STAFF ACCESS PASSWORD *</label>
+          <div class="pw-input-wrap">
+            <input
+              id="loginPassword"
+              type="password"
+              required
+              placeholder="Enter Warehouse Staff password"
+              autocomplete="current-password"
+              aria-required="true"
+            />
+            <button
+              type="button"
+              class="pw-toggle-btn"
+              id="toggleLoginPwBtn"
+              aria-label="Show password"
+              aria-pressed="false"
+              onclick="toggleLoginPasswordVisibility()"
+            >Show</button>
+          </div>
+        </div>
+        <div class="pw-setup-panel" id="loginSetupPanel" style="display:none">
+          <div class="pw-setup-title">First-run password setup</div>
+          <p class="pw-setup-note">Set the initial access passwords once to lock sign-in. For permanent persistence across restarts, add <code>STAFF_ACCESS_PASSCODE</code> and <code>OWNER_ACCESS_PASSCODE</code> in Secrets.</p>
+          <div class="formgroup" id="setupStaffGroup">
+            <label for="setupStaffPassword">SET STAFF PASSWORD *</label>
+            <input id="setupStaffPassword" type="password" minlength="6" placeholder="At least 6 characters" autocomplete="new-password" />
+          </div>
+          <div class="formgroup" id="setupOwnerGroup">
+            <label for="setupOwnerPassword">SET OWNER PASSWORD *</label>
+            <input id="setupOwnerPassword" type="password" minlength="6" placeholder="At least 6 characters" autocomplete="new-password" />
+          </div>
+          <button type="button" class="btn primary" id="saveSetupPwBtn" onclick="submitInitialPasscodes()">Save Access Passwords</button>
+        </div>
+        <button type="button" class="google-auth-btn" id="loginSubmitBtn" onclick="doGoogleLogin()">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span>Continue with Google (Staff)</span>
+        </button>
+        <div id="loginErr"></div>
+        <div class="auth-role-note" id="loginHint">
+          An access password and verified Google account are both required before entering the workspace.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="picker" id="picker">
+    <div class="pickerbox">
+      <div class="eyebrow">TEAM WAVE · SMARTSHELF</div>
+      <h1 class="anton-hero">Choose your warehouse category</h1>
+      <p>SmartShelf manages one product category at a time with dedicated storage rules, shelves, and division bounds.</p>
+      <div class="catgrid" id="catGrid"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="/src/main.ts"></script>
+  <!-- SmartShelf Multilingual AI Voice Logout & Owner Log Translator -->
+  <!-- SmartShelf Complete v4: Optional 2-Min Voice AI (6 Languages) + Dashboard & Logout Camera + Owner Viewer/Translator -->
+<script>
+(() => {
+  if (!document.querySelector('meta[name="referrer"]')) {
+    const meta = document.createElement("meta");
+    meta.name = "referrer";
+    meta.content = "no-referrer";
+    document.head.appendChild(meta);
+  }
+
+  const LANG_PACKS = {
+    "hi-IN": {
+      iso: "hi",
+      label: "हिन्दी (Hindi)",
+      greeting: "नमस्ते! लॉगआउट करने से पहले, कृपया बताएं कि आपने इस शिफ्ट में क्या काम किया। अपना अपडेट पूरा करने के बाद, स्टॉप बटन दबाएं और फिर सबमिट एंड लॉग आउट पर क्लिक करें।",
+      listening: "सुन रहा हूँ... बोलें। पूरा होने पर स्टॉप बटन दबाएं।",
+      recorded: "आपका शिफ्ट नोट दर्ज हो गया है। अब सबमिट एंड लॉग आउट पर क्लिक करें।"
+    },
+    "kn-IN": {
+      iso: "kn",
+      label: "ಕನ್ನಡ (Kannada)",
+      greeting: "ನಮಸ್ಕಾರ! ಲಾಗ್‌ಔಟ್ ಮಾಡುವ ಮೊದಲು, ದಯವಿಟ್ಟು ಈ ಶಿಫ್ಟ್‌ನಲ್ಲಿ ನೀವು ಮಾಡಿದ ಕೆಲಸವನ್ನು ಹೇಳಿ. ನಿಮ್ಮ ಮಾಹಿತಿ ಹೇಳಿದ ನಂತರ, ಸ್ಟಾಪ್ ಬಟನ್ ಒತ್ತಿ ಮತ್ತು ನಂತರ ಸಬ್‌ಮಿಟ್ ಮತ್ತು ಲಾಗ್‌ಔಟ್ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಿ.",
+      listening: "ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ... ಮಾತನಾಡಿ. ಮುಗಿದ ನಂತರ ಸ್ಟಾಪ್ ಬಟನ್ ಒತ್ತಿ.",
+      recorded: "ನಿಮ್ಮ ಶಿಫ್ಟ್ ಮಾಹಿತಿ ದಾಖಲಾಗಿದೆ. ಈಗ ಸಬ್‌ಮಿಟ್ ಮತ್ತು ಲಾಗ್‌ಔಟ್ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಿ."
+    },
+    "te-IN": {
+      iso: "te",
+      label: "తెలుగు (Telugu)",
+      greeting: "నమస్కారం! లాగౌట్ చేసే ముందు, దయచేసి ఈ షిఫ్ట్‌లో మీరు చేసిన పనిని చెప్పండి. మీ వివరాలు చెప్పడం పూర్తయిన తర్వాత, స్టాప్ బటన్ నొక్కి ఆపై సబ్‌మిట్ మరియు లాగౌట్ పై క్లిక్ చేయండి.",
+      listening: "వింటున్నాను... మాట్లాడండి. పూర్తయిన తర్వాత స్టాప్ బటన్ నొక్కండి.",
+      recorded: "మీ షిఫ్ట్ వివరాలు నమోదయ్యాయి. ఇప్పుడు సబ్‌ಮಿట్ మరియు లాగౌట్ పై క్లిక్ చేయండి."
+    },
+    "ta-IN": {
+      iso: "ta",
+      label: "தமிழ் (Tamil)",
+      greeting: "வணக்கம்! லாக் அவுட் செய்வதற்கு முன், இந்த ஷிப்டில் நீங்கள் செய்த வேலையைச் சொல்லவும். உங்கள் தகவலைச் சொல்லி முடித்ததும், ஸ்டாப் பட்டனை அழுத்தி, பின்னர் சப்மிட் மற்றும் லாக் அவுட் என்பதைக் கிளிக் செய்யவும்.",
+      listening: "கேட்கிறேன்... பேசுங்கள். முடிந்ததும் ஸ்டாப் பட்டனை அழுத்தவும்.",
+      recorded: "உங்கள் ஷிப்ட் விவரம் பதிவு செய்யப்பட்டது. இப்போது சப்மிட் மற்றும் லாக் அவுட் கிளிக் செய்யவும்."
+    },
+    "ml-IN": {
+      iso: "ml",
+      label: "മലയാളം (Malayalam)",
+      greeting: "നമസ്കാരം! ലോഗൗട്ട് ചെയ്യുന്നതിന് മുമ്പ്, ഈ ഷിഫ്റ്റിൽ നിങ്ങൾ ചെയ്ത ജോലികൾ ദയവായി പറയുക. നിങ്ങളുടെ വിവരങ്ങൾ പറഞ്ഞു കഴിഞ്ഞാൽ, സ്റ്റോപ്പ് ബട്ടൺ അമർത്തി തുടർന്ന് സബ്മിറ്റ് ആൻഡ് ലോഗൗട്ട് ക്ലിക്ക് ചെയ്യുക.",
+      listening: "ശ്രദ്ധിക്കുന്നു... സംസാരിക്കുക. പൂർത്തിയായാൽ സ്റ്റോപ്പ് ബട്ടൺ അമർത്തുക.",
+      recorded: "നിങ്ങളുടെ ഷിഫ്റ്റ് വിവരങ്ങൾ രേഖപ്പെടുത്തിയിട്ടുണ്ട്. ഇപ്പോൾ സബ്മിറ്റ് ആൻഡ് ലോഗൗട്ട് ക്ലിക്ക് ചെയ്യുക."
+    },
+    "en-IN": {
+      iso: "en",
+      label: "English",
+      greeting: "Hello! Before logging out, please speak what you did during this shift. After completing your update, click the Stop button and then click Submit and Log out.",
+      listening: "Listening... speak your shift update. Click Stop when done.",
+      recorded: "Got it! Your shift handover note is filled in. Now click Submit and Log out."
+    }
+  };
+
+  const ISO_TO_VOICE = {
+    hi: "hi-IN", kn: "kn-IN", te: "te-IN", ta: "ta-IN", ml: "ml-IN", en: "en-IN"
+  };
+
+  const ISO_NAMES = {
+    hi: "Hindi", kn: "Kannada", te: "Telugu", ta: "Tamil", ml: "Malayalam", en: "English"
+  };
+
+  const HARDCOPY_KEY = "smartshelf_hardcopy_records_v1";
+  const MAX_MIC_MS = 120000; // 2 minutes max limit
+
+  const style = document.createElement("style");
+  style.textContent = `
+    .ss-ai-box, .ss-hc-card {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 12px 0;
+      color: #0f172a;
+      grid-column: 1 / -1;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .ss-hc-card {
+      background: #ffffff;
+      border-left: 4px solid #0ea5e9;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .ss-ai-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .ss-ai-select, .ss-hc-input {
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid #94a3b8;
+      background: #fff;
+      color: #0f172a;
+      font-size: 13px;
+    }
+    .ss-hc-input { width: 100%; box-sizing: border-box; }
+    .ss-ai-btn {
+      padding: 8px 14px;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      background: #2563eb;
+      color: #fff;
+      position: relative;
+      z-index: 2;
+      pointer-events: auto;
+      touch-action: manipulation;
+      user-select: none;
+      transition: background-color 150ms ease, transform 120ms ease, opacity 150ms ease;
+    }
+    .ss-ai-btn:hover:not(:disabled) { filter: brightness(0.95); }
+    .ss-ai-btn:active:not(:disabled) { transform: scale(0.98); }
+    .ss-ai-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+    .ss-ai-btn.secondary { background: #e2e8f0; color: #0f172a; }
+    .ss-ai-btn.success { background: #059669; color: #fff; }
+    .ss-ai-btn.danger { background: #dc2626; color: #fff; }
+    .ss-ai-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .ss-ai-status {
+      font-size: 12px;
+      color: #1d4ed8;
+      margin-top: 8px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .ss-ai-status.is-error { color: #b91c1c; }
+    .ss-ai-status.is-ok { color: #047857; }
+    .ss-cam-box {
+      background: #fff;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    .ss-cam-video {
+      width: 100%;
+      max-height: 240px;
+      border-radius: 8px;
+      background: #0f172a;
+      margin-top: 8px;
+      display: none;
+      object-fit: cover;
+    }
+    .ss-thumb-preview {
+      max-width: 180px;
+      max-height: 130px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      object-fit: cover;
+      margin-top: 8px;
+      display: block;
+    }
+    .ss-hc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .ss-hc-item {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+    }
+    .ss-hc-item img {
+      width: 100%;
+      height: 135px;
+      object-fit: cover;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid #e2e8f0;
+    }
+    .ss-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .ss-badge.done { background: #dcfce7; color: #166534; }
+    .ss-badge.logout { background: #fef3c7; color: #92400e; }
+    .ss-owner-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #0f172a;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin: 12px 0;
+    }
+    .ss-trans-wrap {
+      margin-top: 6px;
+      padding: 6px 8px;
+      background: #f8fafc;
+      border-left: 3px solid #0ea5e9;
+      border-radius: 4px;
+      font-size: 12.5px;
+      color: #0f172a;
+    }
+    .ss-trans-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: #475569;
+      margin-bottom: 3px;
+    }
+    .ss-mini-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .ss-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      padding: 16px;
+    }
+    .ss-lightbox-inner {
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      max-width: 92vw;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: #0f172a;
+    }
+    .ss-lightbox-inner img {
+      max-width: 85vw;
+      max-height: 75vh;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+  `;
+  document.head.appendChild(style);
+
+  // =========================================================
+  // DUAL-ENGINE TTS (SPEAKS ALL 6 LANGUAGES)
+  // =========================================================
+  let currentAudio = null;
+  let currentUtterance = null;
+  let speechDelayTimer = null;
+  let speechWatchdogTimer = null;
+  let audioTimeoutTimer = null;
+  let speechToken = 0;
+  let speechActive = false;
+
+  if ("speechSynthesis" in window) {
+    try {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        try { window.speechSynthesis.getVoices(); } catch {}
+      };
+    } catch {}
+  }
+
+  function clearSpeechTimers() {
+    if (speechDelayTimer) { clearTimeout(speechDelayTimer); speechDelayTimer = null; }
+    if (speechWatchdogTimer) { clearTimeout(speechWatchdogTimer); speechWatchdogTimer = null; }
+    if (audioTimeoutTimer) { clearTimeout(audioTimeoutTimer); audioTimeoutTimer = null; }
+  }
+
+  function isSpeechActive() {
+    return speechActive;
+  }
+
+  function stopSpeech() {
+    speechToken++;
+    speechActive = false;
+    clearSpeechTimers();
+    if (currentUtterance) {
+      currentUtterance.onstart = null;
+      currentUtterance.onend = null;
+      currentUtterance.onerror = null;
+      currentUtterance = null;
+    }
+    if ("speechSynthesis" in window) {
+      try {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
+      } catch {}
+    }
+    if (currentAudio) {
+      const a = currentAudio;
+      currentAudio = null;
+      a.onended = null;
+      a.onerror = null;
+      a.onplaying = null;
+      try {
+        a.pause();
+        a.removeAttribute("src");
+        a.load();
+      } catch {}
+    }
+  }
+
+  function splitIntoChunks(text, maxLen = 150) {
+    const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+    const chunks = [];
+    let buf = "";
+    for (const w of words) {
+      if ((buf + " " + w).trim().length > maxLen) {
+        if (buf) chunks.push(buf.trim());
+        buf = w;
+      } else {
+        buf = (buf + " " + w).trim();
+      }
+    }
+    if (buf) chunks.push(buf.trim());
+    return chunks.length ? chunks : [String(text || "")];
+  }
+
+  function playGoogleTTSChunks(chunks, baseLang, token, onStart, onDone, onError) {
+    let idx = 0;
+    let startedNotified = false;
+    let failed = false;
+
+    function fail() {
+      if (failed || token !== speechToken) return;
+      failed = true;
+      clearSpeechTimers();
+      if (currentAudio) {
+        const a = currentAudio;
+        currentAudio = null;
+        a.onended = null;
+        a.onerror = null;
+        a.onplaying = null;
+        try { a.pause(); } catch {}
+      }
+      if (onError) onError();
+    }
+
+    function next() {
+      if (failed || token !== speechToken) return;
+      clearSpeechTimers();
+      if (idx >= chunks.length) {
+        currentAudio = null;
+        if (onDone) onDone();
+        return;
+      }
+      const q = encodeURIComponent(chunks[idx++]);
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(baseLang)}&q=${q}`;
+      const audio = new Audio(url);
+      audio.preload = "auto";
+      currentAudio = audio;
+
+      audioTimeoutTimer = setTimeout(() => {
+        if (!startedNotified) fail();
+      }, 5000);
+
+      audio.onplaying = () => {
+        if (token !== speechToken || failed) return;
+        if (audioTimeoutTimer) { clearTimeout(audioTimeoutTimer); audioTimeoutTimer = null; }
+        if (!startedNotified) {
+          startedNotified = true;
+          if (onStart) onStart();
+        }
+      };
+      audio.onended = next;
+      audio.onerror = fail;
+
+      try {
+        const p = audio.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(fail);
+        }
+      } catch {
+        fail();
+      }
+    }
+    next();
+  }
+
+  function getMatchingVoice(langCode, baseLang) {
+    if (!("speechSynthesis" in window)) return null;
+    let voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch { return null; }
+    const normTarget = langCode.toLowerCase().replace("_", "-");
+    const exactVoice = voices.find(v => (v.lang || "").toLowerCase().replace("_", "-") === normTarget);
+    if (exactVoice) return exactVoice;
+    const prefixVoice = voices.find(v => (v.lang || "").toLowerCase().replace("_", "-").startsWith(normTarget));
+    if (prefixVoice) return prefixVoice;
+    return voices.find(v => (v.lang || "").toLowerCase().replace("_", "-").startsWith(baseLang)) || null;
+  }
+
+  function speak(text, langCode, optsOrOnDone, maybeOnBlocked) {
+    const opts = (typeof optsOrOnDone === "function" || optsOrOnDone == null)
+      ? { onDone: optsOrOnDone || null, onError: maybeOnBlocked || null, onStart: null }
+      : optsOrOnDone;
+
+    if (!text) {
+      if (opts.onDone) opts.onDone();
+      return;
+    }
+
+    const hadActiveSpeech = Boolean(
+      speechActive ||
+      currentAudio ||
+      currentUtterance ||
+      (("speechSynthesis" in window) && (window.speechSynthesis.speaking || window.speechSynthesis.pending))
+    );
+
+    stopSpeech();
+    const myToken = speechToken;
+    const baseLang = String(langCode || "en-IN").split("-")[0].toLowerCase();
+    const matchedVoice = getMatchingVoice(langCode, baseLang);
+    let settled = false;
+    let started = false;
+    speechActive = true;
+
+    const finishDone = () => {
+      if (settled || myToken !== speechToken) return;
+      settled = true;
+      speechActive = false;
+      clearSpeechTimers();
+      currentUtterance = null;
+      if (opts.onDone) opts.onDone();
+    };
+
+    const finishError = () => {
+      if (settled || myToken !== speechToken) return;
+      settled = true;
+      speechActive = false;
+      clearSpeechTimers();
+      currentUtterance = null;
+      if (opts.onError) opts.onError();
+      else if (opts.onDone) opts.onDone();
+    };
+
+    const markStarted = () => {
+      if (settled || myToken !== speechToken) return;
+      if (!started) {
+        started = true;
+        if (opts.onStart) opts.onStart();
+      }
+    };
+
+    const trySynth = (voice, onFail) => {
+      if (!("speechSynthesis" in window) || settled || myToken !== speechToken) {
+        onFail();
+        return;
+      }
+      const launch = () => {
+        if (settled || myToken !== speechToken) return;
+        try {
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+        } catch {}
+
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = langCode;
+        if (voice) u.voice = voice;
+        u.rate = 0.95;
+        currentUtterance = u;
+
+        let localFailed = false;
+        const handleFail = () => {
+          if (localFailed || settled || myToken !== speechToken) return;
+          localFailed = true;
+          clearSpeechTimers();
+          u.onstart = null;
+          u.onend = null;
+          u.onerror = null;
+          if (currentUtterance === u) currentUtterance = null;
+          onFail();
+        };
+
+        // If Chrome silently drops the utterance without firing onstart, fail fast to fallback.
+        speechWatchdogTimer = setTimeout(() => {
+          if (!started && !localFailed && myToken === speechToken) {
+            handleFail();
+          }
+        }, 2000);
+
+        u.onstart = () => {
+          if (localFailed || settled || myToken !== speechToken) return;
+          if (speechWatchdogTimer) { clearTimeout(speechWatchdogTimer); speechWatchdogTimer = null; }
+          markStarted();
+          // Hard ceiling in case a voice never fires onend.
+          const maxMs = Math.min(45000, Math.max(10000, text.length * 160));
+          speechWatchdogTimer = setTimeout(() => {
+            if (!settled && myToken === speechToken) finishDone();
+          }, maxMs);
+        };
+
+        u.onend = () => {
+          if (localFailed || settled || myToken !== speechToken) return;
+          finishDone();
+        };
+
+        u.onerror = (ev) => {
+          if (localFailed || settled || myToken !== speechToken) return;
+          if (ev && (ev.error === "canceled" || ev.error === "interrupted")) {
+            return;
+          }
+          handleFail();
+        };
+
+        try {
+          window.speechSynthesis.speak(u);
+        } catch {
+          handleFail();
+        }
+      };
+
+      // Chrome silently drops speak() when called in the same tick right after cancel().
+      if (hadActiveSpeech) {
+        speechDelayTimer = setTimeout(launch, 65);
+      } else {
+        launch();
+      }
+    };
+
+    const tryGoogle = (onFail) => {
+      playGoogleTTSChunks(splitIntoChunks(text), baseLang, myToken, markStarted, finishDone, onFail);
+    };
+
+    if (matchedVoice) {
+      trySynth(matchedVoice, () => tryGoogle(finishError));
+    } else {
+      tryGoogle(() => trySynth(null, finishError));
+    }
+  }
+
+  // =========================================================
+  // STAFF SESSION & HARD-COPY STORAGE
+  // =========================================================
+  function captureLoginStaffName() {
+    if (window.ssCloudHardCopy && window.ssCloudHardCopy.isConnected()) return;
+    const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4"));
+    const welcome = headings.find(h => h.textContent.includes("Welcome back"));
+    if (!welcome) return;
+    const container = welcome.closest("div") || document;
+    const textInput = container.querySelector('input[type="text"], input:not([type="password"]):not([type="checkbox"])');
+    if (textInput && !textInput.dataset.ssBound) {
+      textInput.dataset.ssBound = "true";
+      const saveName = () => {
+        const val = textInput.value.trim();
+        if (val) localStorage.setItem("ss_active_staff_name", val);
+      };
+      textInput.addEventListener("input", saveName);
+      textInput.addEventListener("change", saveName);
+    }
+  }
+
+  function ssEscHtml(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function ssSafeDataUrl(u) {
+    const s = String(u || "");
+    return (/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s) || /^data:application\/pdf;base64,[A-Za-z0-9+/=]+$/.test(s)) ? s : "";
+  }
+
+  function getActiveStaffName() {
+    if (window.ssCloudHardCopy && window.ssCloudHardCopy.isConnected()) {
+      return window.ssCloudHardCopy.getActiveUserName();
+    }
+    return localStorage.getItem("ss_active_staff_name") || "Warehouse Staff";
+  }
+
+  function getHardCopyRecords() {
+    if (window.ssCloudHardCopy && window.ssCloudHardCopy.isConnected()) {
+      return window.ssCloudHardCopy.getRecords();
+    }
+    try { return JSON.parse(localStorage.getItem(HARDCOPY_KEY) || "[]"); }
+    catch { return []; }
+  }
+
+  function saveHardCopyRecord(rec) {
+    if (window.ssCloudHardCopy && window.ssCloudHardCopy.isConnected()) {
+      return window.ssCloudHardCopy.saveRecord(rec);
+    }
+    const list = getHardCopyRecords();
+    list.unshift(rec);
+    try {
+      localStorage.setItem(HARDCOPY_KEY, JSON.stringify(list));
+      return true;
+    } catch {
+      console.error("Browser storage is full! Please delete older hard-copy photos.");
+      return false;
+    }
+  }
+
+  function deleteHardCopyRecord(id) {
+    if (window.ssCloudHardCopy && window.ssCloudHardCopy.isConnected()) {
+      window.ssCloudHardCopy.deleteRecord(id);
+      return;
+    }
+    const list = getHardCopyRecords().filter(r => r.id !== id);
+    localStorage.setItem(HARDCOPY_KEY, JSON.stringify(list));
+    renderAllHardCopyViews();
+  }
+
+  function processSelectedFile(file) {
+    return new Promise((resolve, reject) => {
+      if (!file) return reject(new Error("No file"));
+      if (file.type === "application/pdf") {
+        if (file.size > 400000) {
+          return reject(new Error("PDF is too large (>400 KB for cloud sync). Upload a smaller PDF or take a photo."));
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve({ dataUrl: reader.result, fileType: "pdf", fileName: file.name });
+        reader.onerror = () => reject(new Error("Failed to read PDF"));
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 800;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve({
+            dataUrl: canvas.toDataURL("image/jpeg", 0.65),
+            fileType: "image",
+            fileName: file.name || `photo-${Date.now()}.jpg`
+          });
+        };
+        img.onerror = () => reject(new Error("Invalid image file"));
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function showLightbox(rec) {
+    const old = document.getElementById("ssLightboxModal");
+    if (old) old.remove();
+
+    const lb = document.createElement("div");
+    lb.id = "ssLightboxModal";
+    lb.className = "ss-lightbox";
+    lb.innerHTML = `
+      <div class="ss-lightbox-inner">
+        <div class="ss-ai-row" style="margin-bottom:0;">
+          <strong>${ssEscHtml(rec.staffName)} · ${ssEscHtml(rec.source)} (${ssEscHtml(rec.timestamp)})</strong>
+          <button type="button" class="ss-ai-btn secondary" id="ssCloseLbBtn">✖ Close</button>
+        </div>
+        ${rec.fileType === "pdf"
+          ? `<iframe src="${ssSafeDataUrl(rec.dataUrl)}" style="width:80vw; height:70vh; border:1px solid #cbd5e1; border-radius:8px;"></iframe>`
+          : `<img src="${ssSafeDataUrl(rec.dataUrl)}" alt="Hard Copy Record">`
+        }
+        <div style="font-size:13px;"><strong>Note:</strong> ${ssEscHtml(rec.note || "No note")}</div>
+        <div class="ss-ai-row" style="justify-content:flex-end; margin-bottom:0;">
+          <a href="${ssSafeDataUrl(rec.dataUrl)}" download="${ssEscHtml(rec.fileName || 'smartshelf-record')}" class="ss-ai-btn" style="text-decoration:none;">⬇ Download</a>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(lb);
+    lb.querySelector("#ssCloseLbBtn").onclick = () => lb.remove();
+    lb.onclick = (e) => { if (e.target === lb) lb.remove(); };
+  }
+
+  function attachCameraController(cfg) {
+    const {
+      openCamBtn, captureBtn, closeCamBtn, videoEl,
+      fileInput, previewWrap, statusEl, onChange
+    } = cfg;
+
+    let stream = null;
+    let currentAttachment = null;
+
+    function stopStream() {
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }
+      videoEl.srcObject = null;
+      videoEl.style.display = "none";
+      captureBtn.style.display = "none";
+      closeCamBtn.style.display = "none";
+      openCamBtn.style.display = "inline-block";
+    }
+
+    function renderPreview() {
+      if (!currentAttachment) {
+        previewWrap.innerHTML = "";
+        return;
+      }
+      previewWrap.innerHTML = `
+        <div style="margin-top:8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          ${currentAttachment.fileType === "pdf"
+            ? `<span class="ss-badge">📄 PDF: ${currentAttachment.fileName}</span>`
+            : `<img src="${currentAttachment.dataUrl}" class="ss-thumb-preview" alt="Preview">`
+          }
+          <button type="button" class="ss-mini-btn" id="ssRemoveAttachBtn">✖ Remove</button>
+        </div>
+      `;
+      previewWrap.querySelector("#ssRemoveAttachBtn").onclick = () => {
+        currentAttachment = null;
+        fileInput.value = "";
+        renderPreview();
+        if (onChange) onChange(null);
+      };
+    }
+
+    openCamBtn.addEventListener("click", async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = "Live camera unavailable. Opening file / phone camera upload...";
+        fileInput.click();
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        videoEl.srcObject = stream;
+        videoEl.style.display = "block";
+        captureBtn.style.display = "inline-block";
+        closeCamBtn.style.display = "inline-block";
+        openCamBtn.style.display = "none";
+        statusEl.textContent = "Camera active. Hold hard-copy steady and press Capture Photo.";
+      } catch {
+        statusEl.textContent = "Camera permission blocked or no webcam found. Opening file upload...";
+        fileInput.click();
+      }
+    });
+
+    captureBtn.addEventListener("click", () => {
+      if (!videoEl.videoWidth) return;
+      const maxDim = 800;
+      let w = videoEl.videoWidth, h = videoEl.videoHeight;
+      if (w > maxDim || h > maxDim) {
+        if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext("2d").drawImage(videoEl, 0, 0, w, h);
+
+      currentAttachment = {
+        dataUrl: canvas.toDataURL("image/jpeg", 0.65),
+        fileType: "image",
+        fileName: `camera-${Date.now()}.jpg`
+      };
+      stopStream();
+      renderPreview();
+      statusEl.textContent = "📸 Photo captured!";
+      if (onChange) onChange(currentAttachment);
+    });
+
+    closeCamBtn.addEventListener("click", () => {
+      stopStream();
+      statusEl.textContent = "Camera closed.";
+    });
+
+    fileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        statusEl.textContent = "Processing file...";
+        currentAttachment = await processSelectedFile(file);
+        renderPreview();
+        statusEl.textContent = "✅ File ready!";
+        if (onChange) onChange(currentAttachment);
+      } catch (err) {
+        statusEl.textContent = err.message;
+      }
+    });
+
+    return {
+      getAttachment: () => currentAttachment,
+      clear: () => {
+        stopStream();
+        currentAttachment = null;
+        fileInput.value = "";
+        renderPreview();
+        if (onChange) onChange(null);
+      },
+      stopCamera: stopStream
+    };
+  }
+
+  // =========================================================
+  // 1. LOGOUT POP-UP: OPTIONAL 2-MIN VOICE AI + OPTIONAL CAMERA
+  // =========================================================
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  function setNativeTextareaValue(textarea, value) {
+    const proto = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value");
+    if (proto && proto.set) proto.set.call(textarea, value);
+    else textarea.value = value;
+    textarea.dispatchEvent(new Event("input", { bubbles: true }));
+    textarea.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function formatCountdown(ms) {
+    const sec = Math.max(0, Math.ceil(ms / 1000));
+    const m = String(Math.floor(sec / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  function findLogoutModalElements() {
+    const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4"));
+    const titleEl = headings.find(h => h.textContent.trim().includes("Shift Handover & Logout"));
+    if (!titleEl) return null;
+
+    let modalRoot = titleEl.parentElement;
+    while (modalRoot && !modalRoot.querySelector("textarea") && modalRoot !== document.body) {
+      modalRoot = modalRoot.parentElement;
+    }
+    if (!modalRoot || modalRoot === document.body) return null;
+
+    const textarea = modalRoot.querySelector("textarea");
+    if (!textarea) return null;
+
+    let overlay = modalRoot;
+    while (overlay.parentElement && overlay.parentElement !== document.body) {
+      if (window.getComputedStyle(overlay).position === "fixed") break;
+      overlay = overlay.parentElement;
+    }
+    const submitBtn = Array.from(modalRoot.querySelectorAll("button"))
+      .find(b => b.textContent.includes("Submit & Log out"));
+
+    return { overlay, textarea, submitBtn };
+  }
+
+  function enhanceLogoutModal() {
+    const found = findLogoutModalElements();
+    if (!found || document.getElementById("ssVoiceAssistantPanel")) return;
+
+    const { overlay, textarea, submitBtn } = found;
+    const savedLang = localStorage.getItem("ss_staff_voice_lang") || "hi-IN";
+    const DEFAULT_START_LABEL = "🎤 Speak Handover (Up to 2 min)";
+    let activeRec = null;
+    let userStoppedMic = true;
+    let isListening = false;
+    let isModalOpen = false;
+    let isPromptPlaying = false;
+    let micDeadline = 0;
+    let countdownTimer = null;
+    let restartTimer = null;
+    let committedText = "";
+    let networkErrorCount = 0;
+
+    const panel = document.createElement("div");
+    panel.id = "ssVoiceAssistantPanel";
+    panel.className = "ss-ai-box";
+    panel.innerHTML = `
+      <div class="ss-ai-row">
+        <div>
+          <strong>🎙️ AI Voice Handover Assistant</strong>
+          <span id="ssVoiceBadge" class="ss-badge" style="margin-left:6px;">Optional · Voice or Type</span>
+        </div>
+        <select id="ssVoiceLang" class="ss-ai-select" aria-label="Voice handover language">
+          ${Object.entries(LANG_PACKS).map(([code, p]) =>
+            `<option value="${code}" ${code === savedLang ? "selected" : ""}>${p.label}</option>`
+          ).join("")}
+        </select>
+      </div>
+      <div id="ssPromptLine" style="font-size:13px; line-height:1.45; margin-bottom:10px;"></div>
+      <div class="ss-ai-row" style="justify-content:flex-start; margin-bottom:0;">
+        <button type="button" id="ssSpeakPromptBtn" class="ss-ai-btn secondary" aria-pressed="false">🔊 Repeat Prompt</button>
+        <button type="button" id="ssStartMicBtn" class="ss-ai-btn">${DEFAULT_START_LABEL}</button>
+        <button type="button" id="ssStopMicBtn" class="ss-ai-btn danger" disabled>⏹ Stop</button>
+      </div>
+      <div id="ssVoiceStatus" class="ss-ai-status" role="status" aria-live="polite">Type below OR choose your language &amp; click 🎤 Speak Handover (Up to 2 min).</div>
+    `;
+    textarea.parentElement.insertBefore(panel, textarea);
+
+    const camWrap = document.createElement("div");
+    camWrap.id = "ssLogoutCamWrap";
+    camWrap.className = "ss-cam-box";
+    camWrap.innerHTML = `
+      <div class="ss-ai-row" style="margin-bottom:4px;">
+        <strong style="font-size:12.5px;">📷 Optional: Attach Shift / Hard-Copy Photo</strong>
+        <span style="font-size:11px; color:#64748b;">Not compulsory</span>
+      </div>
+      <div class="ss-ai-row" style="justify-content:flex-start; margin-bottom:0;">
+        <button type="button" id="ssLogoutOpenCam" class="ss-ai-btn secondary">📷 Open Camera</button>
+        <button type="button" id="ssLogoutCapCam" class="ss-ai-btn success" style="display:none;">📸 Capture Photo</button>
+        <button type="button" id="ssLogoutCloseCam" class="ss-ai-btn danger" style="display:none;">✖ Close</button>
+        <label class="ss-ai-btn secondary" style="display:inline-flex;">
+          📁 Upload Photo
+          <input type="file" id="ssLogoutFile" accept="image/*" capture="environment" style="display:none;">
+        </label>
+      </div>
+      <video id="ssLogoutVideo" class="ss-cam-video" autoplay playsinline muted></video>
+      <div id="ssLogoutPreview"></div>
+      <div id="ssLogoutCamStatus" style="font-size:11.5px; color:#475569; margin-top:4px;"></div>
+    `;
+    textarea.parentElement.insertBefore(camWrap, textarea.nextSibling);
+
+    const camCtrl = attachCameraController({
+      openCamBtn: camWrap.querySelector("#ssLogoutOpenCam"),
+      captureBtn: camWrap.querySelector("#ssLogoutCapCam"),
+      closeCamBtn: camWrap.querySelector("#ssLogoutCloseCam"),
+      videoEl: camWrap.querySelector("#ssLogoutVideo"),
+      fileInput: camWrap.querySelector("#ssLogoutFile"),
+      previewWrap: camWrap.querySelector("#ssLogoutPreview"),
+      statusEl: camWrap.querySelector("#ssLogoutCamStatus")
+    });
+
+    const langSelect = panel.querySelector("#ssVoiceLang");
+    const promptLine = panel.querySelector("#ssPromptLine");
+    const statusEl = panel.querySelector("#ssVoiceStatus");
+    const voiceBadge = panel.querySelector("#ssVoiceBadge");
+    const startBtn = panel.querySelector("#ssStartMicBtn");
+    const stopBtn = panel.querySelector("#ssStopMicBtn");
+    const repeatBtn = panel.querySelector("#ssSpeakPromptBtn");
+    const logoutErr = document.getElementById("logoutErr");
+
+    function setStatus(message, tone = "") {
+      statusEl.textContent = message;
+      statusEl.className = tone ? `ss-ai-status ${tone}` : "ss-ai-status";
+    }
+
+    function setRepeatBtnPlaying(playing) {
+      isPromptPlaying = playing;
+      if (playing) {
+        repeatBtn.textContent = "⏹ Stop Prompt";
+        repeatBtn.className = "ss-ai-btn danger";
+        repeatBtn.setAttribute("aria-pressed", "true");
+      } else {
+        repeatBtn.textContent = "🔊 Repeat Prompt";
+        repeatBtn.className = "ss-ai-btn secondary";
+        repeatBtn.setAttribute("aria-pressed", "false");
+      }
+    }
+
+    function resetMicButtons() {
+      startBtn.disabled = false;
+      startBtn.textContent = DEFAULT_START_LABEL;
+      stopBtn.disabled = true;
+    }
+
+    function updatePromptText() {
+      const pack = LANG_PACKS[langSelect.value] || LANG_PACKS["en-IN"];
+      promptLine.textContent = pack.greeting;
+    }
+    updatePromptText();
+
+    function stopTimersAndMic(silent = false) {
+      userStoppedMic = true;
+      isListening = false;
+      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+      if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
+      if (activeRec) {
+        const recToStop = activeRec;
+        activeRec = null;
+        recToStop.onresult = null;
+        recToStop.onerror = null;
+        recToStop.onend = null;
+        try { recToStop.stop(); } catch {
+          try { recToStop.abort(); } catch {}
+        }
+      }
+      resetMicButtons();
+      if (!silent) {
+        const langCode = langSelect.value;
+        const pack = LANG_PACKS[langCode] || LANG_PACKS["en-IN"];
+        if (textarea.value.trim()) {
+          voiceBadge.textContent = "✅ Voice Added";
+          voiceBadge.className = "ss-badge done";
+          setStatus("✅ Voice handover recorded! Now click Submit & Log out.", "is-ok");
+          speak(pack.recorded, langCode, {
+            onStart: () => setRepeatBtnPlaying(true),
+            onDone: () => setRepeatBtnPlaying(false),
+            onError: () => setRepeatBtnPlaying(false)
+          });
+        } else {
+          voiceBadge.textContent = "Optional · Voice or Type";
+          voiceBadge.className = "ss-badge";
+          setStatus("Stopped. Click 🎤 Speak Handover (Up to 2 min) to try again, or type below.");
+        }
+      }
+    }
+
+    function playPromptForSelectedLang(fromUserGesture = true) {
+      const code = langSelect.value;
+      const pack = LANG_PACKS[code] || LANG_PACKS["en-IN"];
+      updatePromptText();
+
+      // Prevent the mic from recording the spoken prompt itself.
+      if (isListening || !userStoppedMic) {
+        stopTimersAndMic(true);
+      }
+
+      if (fromUserGesture) {
+        setRepeatBtnPlaying(true);
+        setStatus(`🔊 Loading prompt (${pack.label})...`);
+      } else {
+        setRepeatBtnPlaying(false);
+        setStatus("Click 🔊 Repeat Prompt to hear audio, or click 🎤 Speak Handover (Up to 2 min) to start recording.");
+      }
+
+      speak(pack.greeting, code, {
+        onStart: () => {
+          setRepeatBtnPlaying(true);
+          setStatus(`🔊 Playing prompt (${pack.label})... Click 🎤 Speak Handover (Up to 2 min) anytime to start speaking.`);
+        },
+        onDone: () => {
+          setRepeatBtnPlaying(false);
+          if (isModalOpen && userStoppedMic) {
+            setStatus("Prompt finished. Click 🎤 Speak Handover (Up to 2 min) to record your shift note.", "is-ok");
+          }
+        },
+        onError: () => {
+          setRepeatBtnPlaying(false);
+          if (!isModalOpen || !userStoppedMic) return;
+          if (!fromUserGesture) {
+            setStatus("Click 🔊 Repeat Prompt to hear audio, or click 🎤 Speak Handover (Up to 2 min) to start recording.");
+          } else {
+            setStatus(`Audio voice is unavailable for ${pack.label} on this browser/network. Read the prompt above and click 🎤 Speak Handover (Up to 2 min).`, "is-error");
+          }
+        }
+      });
+    }
+
+    function launchRecognitionInstance() {
+      if (userStoppedMic || !isModalOpen || Date.now() >= micDeadline) {
+        if (!userStoppedMic) stopTimersAndMic(false);
+        return;
+      }
+
+      const langCode = langSelect.value;
+      const pack = LANG_PACKS[langCode] || LANG_PACKS["en-IN"];
+      const rec = new SpeechRecognition();
+      activeRec = rec;
+      rec.lang = langCode;
+      rec.continuous = true;
+      rec.interimResults = true;
+
+      rec.onstart = () => {
+        if (activeRec !== rec || userStoppedMic) return;
+        networkErrorCount = 0;
+        const rem = Math.max(0, micDeadline - Date.now());
+        voiceBadge.textContent = textarea.value.trim() ? "✅ Voice Added · Listening" : "Listening";
+        voiceBadge.className = "ss-badge done";
+        setStatus(`🎙️ ${pack.listening} (${formatCountdown(rem)} max left)`);
+      };
+
+      rec.onresult = (event) => {
+        if (activeRec !== rec) return;
+        let interimPart = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const piece = (event.results[i][0]?.transcript || "").trim();
+          if (!piece) continue;
+          if (event.results[i].isFinal) {
+            committedText = committedText ? `${committedText} ${piece}` : piece;
+          } else {
+            interimPart = interimPart ? `${interimPart} ${piece}` : piece;
+          }
+        }
+        const combined = interimPart
+          ? (committedText ? `${committedText} ${interimPart}` : interimPart)
+          : committedText;
+
+        if (combined.trim()) {
+          voiceBadge.textContent = "✅ Voice Added";
+          voiceBadge.className = "ss-badge done";
+          if (logoutErr) logoutErr.style.display = "none";
+        }
+        setNativeTextareaValue(textarea, combined);
+      };
+
+      rec.onerror = (err) => {
+        if (activeRec !== rec) return;
+        const code = err?.error || "";
+        if (code === "aborted" || code === "no-speech") {
+          return;
+        }
+        if (code === "not-allowed" || code === "service-not-allowed") {
+          stopTimersAndMic(true);
+          voiceBadge.textContent = "Mic Blocked";
+          voiceBadge.className = "ss-badge logout";
+          setStatus("Microphone permission blocked. Allow mic access in your browser address bar, or type your note below.", "is-error");
+          return;
+        }
+        if (code === "audio-capture") {
+          stopTimersAndMic(true);
+          voiceBadge.textContent = "No Microphone";
+          voiceBadge.className = "ss-badge logout";
+          setStatus("No microphone detected. Please connect a mic or type your shift note below.", "is-error");
+          return;
+        }
+        if (code === "language-not-supported") {
+          stopTimersAndMic(true);
+          setStatus(`Speech recognition is not supported for ${pack.label} in this browser. Try English or type below.`, "is-error");
+          return;
+        }
+        if (code === "network") {
+          networkErrorCount++;
+          if (networkErrorCount >= 2) {
+            stopTimersAndMic(true);
+            setStatus("Voice recognition lost network connection. Check your internet and click 🎤 Speak Handover to retry.", "is-error");
+          }
+        }
+      };
+
+      rec.onend = () => {
+        if (activeRec !== rec) return;
+        activeRec = null;
+        if (!userStoppedMic && isModalOpen && Date.now() < micDeadline) {
+          restartTimer = setTimeout(launchRecognitionInstance, 150);
+        } else if (!userStoppedMic) {
+          stopTimersAndMic(false);
+        }
+      };
+
+      try {
+        rec.start();
+      } catch (err) {
+        activeRec = null;
+        if (err && err.name === "InvalidStateError" && !userStoppedMic && isModalOpen && Date.now() < micDeadline) {
+          restartTimer = setTimeout(launchRecognitionInstance, 250);
+        } else {
+          stopTimersAndMic(true);
+          setStatus("Could not start microphone. Please allow mic permission in Chrome/Edge or type your note below.", "is-error");
+        }
+      }
+    }
+
+    function startMic() {
+      const langCode = langSelect.value;
+      const pack = LANG_PACKS[langCode] || LANG_PACKS["en-IN"];
+
+      if (!SpeechRecognition) {
+        setStatus("Voice typing requires Chrome or Edge over HTTPS. Please type your shift note below.", "is-error");
+        textarea.focus();
+        return;
+      }
+
+      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+      if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
+      if (activeRec) {
+        const old = activeRec;
+        activeRec = null;
+        old.onend = null;
+        old.onerror = null;
+        try { old.abort(); } catch {}
+      }
+
+      userStoppedMic = false;
+      isListening = true;
+      networkErrorCount = 0;
+      committedText = textarea.value.trim();
+      micDeadline = Date.now() + MAX_MIC_MS;
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+      if (logoutErr) logoutErr.style.display = "none";
+
+      const updateCountdown = () => {
+        const rem = micDeadline - Date.now();
+        if (rem <= 0) {
+          stopTimersAndMic(false);
+          return;
+        }
+        startBtn.textContent = `🎤 Listening (${formatCountdown(rem)})`;
+        setStatus(`🎙️ ${pack.listening} (${formatCountdown(rem)} max left)`);
+      };
+
+      startBtn.textContent = `🎤 Listening (${formatCountdown(MAX_MIC_MS)})`;
+      setStatus("⏳ Starting microphone... Allow mic access if your browser asks.");
+      countdownTimer = setInterval(updateCountdown, 500);
+      launchRecognitionInstance();
+    }
+
+    langSelect.addEventListener("change", () => {
+      localStorage.setItem("ss_staff_voice_lang", langSelect.value);
+      playPromptForSelectedLang(true);
+    });
+
+    repeatBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (isPromptPlaying) {
+        stopSpeech();
+        setRepeatBtnPlaying(false);
+        setStatus("Prompt stopped. Click 🔊 Repeat Prompt to replay or 🎤 Speak Handover (Up to 2 min) to record.");
+      } else {
+        playPromptForSelectedLang(true);
+      }
+    });
+
+    // Start the microphone synchronously inside the click gesture so TTS never blocks or drops user activation.
+    startBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      updatePromptText();
+      stopSpeech();
+      setRepeatBtnPlaying(false);
+      startMic();
+    });
+
+    stopBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      stopTimersAndMic(false);
+    });
+
+    // Never block typing/normal logout — only stop mic cleanly and save optional photo if attached
+    if (submitBtn && !submitBtn.dataset.ssPhotoHooked) {
+      submitBtn.dataset.ssPhotoHooked = "true";
+      submitBtn.addEventListener("click", () => {
+        if (!userStoppedMic) stopTimersAndMic(true);
+        stopSpeech();
+        setRepeatBtnPlaying(false);
+
+        const att = camCtrl.getAttachment();
+        if (att && textarea.value.trim()) {
+          saveHardCopyRecord({
+            id: "hc-" + Date.now(),
+            staffName: getActiveStaffName(),
+            source: "Logout Handover",
+            note: textarea.value.trim(),
+            timestamp: new Date().toLocaleString(),
+            dataUrl: att.dataUrl,
+            fileType: att.fileType,
+            fileName: att.fileName
+          });
+          camCtrl.clear();
+          renderAllHardCopyViews();
+        } else {
+          camCtrl.stopCamera();
+        }
+      }, true);
+    }
+
+    let wasOpen = false;
+    function checkModalVisibility() {
+      const cs = window.getComputedStyle(overlay);
+      const isOpen =
+        !overlay.hidden &&
+        cs.display !== "none" &&
+        cs.visibility !== "hidden" &&
+        parseFloat(cs.opacity) > 0 &&
+        textarea.getBoundingClientRect().height > 0;
+
+      if (isOpen && !wasOpen) {
+        wasOpen = true;
+        isModalOpen = true;
+        resetMicButtons();
+        setRepeatBtnPlaying(false);
+        voiceBadge.textContent = "Optional · Voice or Type";
+        voiceBadge.className = "ss-badge";
+        updatePromptText();
+        playPromptForSelectedLang(false);
+      } else if (!isOpen && wasOpen) {
+        wasOpen = false;
+        isModalOpen = false;
+        stopTimersAndMic(true);
+        stopSpeech();
+        setRepeatBtnPlaying(false);
+        camCtrl.stopCamera();
+      }
+    }
+
+    const modalObserver = new MutationObserver(checkModalVisibility);
+    modalObserver.observe(overlay, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
+    checkModalVisibility();
+  }
+
+  // =========================================================
+  // 2. STAFF DASHBOARD: HARD-COPY WORK & CAMERA UPLOAD
+  // =========================================================
+  function findDashboardContainer() {
+    const allEls = Array.from(document.querySelectorAll("h1, h2, h3, h4, div, p, span"));
+    const goodDay = allEls.find(el =>
+      el.children.length === 0 && el.textContent.trim().startsWith("Good day")
+    );
+    const quickEl = allEls.find(el =>
+      el.children.length === 0 && el.textContent.trim() === "Quick actions"
+    );
+    const recentEl = allEls.find(el =>
+      el.children.length === 0 && el.textContent.trim() === "Recent products"
+    );
+
+    const anchor = quickEl || recentEl || goodDay;
+    if (!anchor) return null;
+
+    let pageContainer = anchor.parentElement;
+    while (pageContainer && pageContainer !== document.body) {
+      const txt = pageContainer.textContent;
+      if (txt.includes("WAREHOUSE OVERVIEW") && txt.includes("Recent products")) {
+        break;
+      }
+      pageContainer = pageContainer.parentElement;
+    }
+    if (!pageContainer || pageContainer === document.body) {
+      pageContainer = anchor.parentElement;
+    }
+
+    let beforeNode = null;
+    if (recentEl) {
+      let cur = recentEl;
+      while (cur && cur.parentElement !== pageContainer) {
+        cur = cur.parentElement;
+      }
+      if (cur && cur.parentElement === pageContainer) {
+        beforeNode = cur;
+      }
+    }
+
+    return { pageContainer, beforeNode };
+  }
+
+  function enhanceStaffDashboard() {
+    if (document.getElementById("ssStaffHardCopySection")) return;
+
+    const target = findDashboardContainer();
+    if (!target) return;
+
+    const section = document.createElement("div");
+    section.id = "ssStaffHardCopySection";
+    section.className = "ss-hc-card";
+    section.innerHTML = `
+      <div class="ss-ai-row">
+        <div>
+          <strong style="font-size:16px;">📷 Hard-Copy Work & Camera Proof Upload</strong>
+          <div style="font-size:12.5px; color:#475569;">
+            Capture or upload any paper tally sheet / hard-copy shift work. Saved for both you and the Owner.
+          </div>
+        </div>
+        <span class="ss-badge">Staff + Owner Record</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-top:8px;">
+        <div>
+          <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">STAFF MEMBER NAME *</label>
+          <input type="text" id="ssDashStaffName" class="ss-hc-input" value="${getActiveStaffName()}" placeholder="Enter your name">
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">WORK / HARD-COPY NOTE</label>
+          <input type="text" id="ssDashWorkNote" class="ss-hc-input" placeholder="e.g., Division B paper tally sheet">
+        </div>
+      </div>
+
+      <div class="ss-cam-box">
+        <div style="font-size:12.5px; font-weight:600; margin-bottom:6px;">
+          HARD-COPY PHOTO OR SCAN (COMPULSORY TO SUBMIT) *
+        </div>
+        <div class="ss-ai-row" style="justify-content:flex-start; margin-bottom:0;">
+          <button type="button" id="ssDashOpenCam" class="ss-ai-btn">📷 Open Live Camera</button>
+          <button type="button" id="ssDashCapCam" class="ss-ai-btn success" style="display:none;">📸 Capture Photo</button>
+          <button type="button" id="ssDashCloseCam" class="ss-ai-btn danger" style="display:none;">✖ Close Camera</button>
+          <label class="ss-ai-btn secondary" style="display:inline-block;">
+            📁 Upload Photo / PDF
+            <input type="file" id="ssDashFile" accept="image/*,.pdf" capture="environment" style="display:none;">
+          </label>
+          <button type="button" id="ssDashSaveHcBtn" class="ss-ai-btn success">✅ Save Hard-Copy Record</button>
+        </div>
+        <video id="ssDashVideo" class="ss-cam-video" autoplay playsinline muted></video>
+        <div id="ssDashPreview"></div>
+        <div id="ssDashCamStatus" class="ss-ai-status">Please capture a photo or upload your hard-copy work file.</div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <strong style="font-size:14px;">📁 Uploaded Hard-Copy Work Records</strong>
+        <div id="ssStaffHardCopyList" class="ss-hc-grid"></div>
+      </div>
+    `;
+
+    if (target.beforeNode) {
+      target.pageContainer.insertBefore(section, target.beforeNode);
+    } else {
+      target.pageContainer.appendChild(section);
+    }
+
+    const staffNameInput = section.querySelector("#ssDashStaffName");
+    const workNoteInput = section.querySelector("#ssDashWorkNote");
+    const statusEl = section.querySelector("#ssDashCamStatus");
+
+    const dashCam = attachCameraController({
+      openCamBtn: section.querySelector("#ssDashOpenCam"),
+      captureBtn: section.querySelector("#ssDashCapCam"),
+      closeCamBtn: section.querySelector("#ssDashCloseCam"),
+      videoEl: section.querySelector("#ssDashVideo"),
+      fileInput: section.querySelector("#ssDashFile"),
+      previewWrap: section.querySelector("#ssDashPreview"),
+      statusEl
+    });
+
+    section.querySelector("#ssDashSaveHcBtn").addEventListener("click", () => {
+      const staffName = staffNameInput.value.trim();
+      const att = dashCam.getAttachment();
+      if (!staffName) {
+        statusEl.textContent = "⚠️ Please enter Staff Member Name.";
+        staffNameInput.focus();
+        return;
+      }
+      if (!att) {
+        statusEl.textContent = "⚠️ Camera photo or hard-copy file upload is compulsory before saving!";
+        return;
+      }
+
+      localStorage.setItem("ss_active_staff_name", staffName);
+      const ok = saveHardCopyRecord({
+        id: "hc-" + Date.now(),
+        staffName,
+        source: "Dashboard Hard Copy",
+        note: workNoteInput.value.trim() || "Hard-copy work uploaded",
+        timestamp: new Date().toLocaleString(),
+        dataUrl: att.dataUrl,
+        fileType: att.fileType,
+        fileName: att.fileName
+      });
+
+      if (ok) {
+        workNoteInput.value = "";
+        dashCam.clear();
+        statusEl.textContent = "✅ Hard-copy record saved! Both you and the Owner can now view it.";
+        renderAllHardCopyViews();
+      }
+    });
+
+    renderStaffHardCopyList();
+  }
+
+  function renderStaffHardCopyList() {
+    const container = document.getElementById("ssStaffHardCopyList");
+    if (!container) return;
+    const records = getHardCopyRecords();
+    if (!records.length) {
+      container.innerHTML = `<div style="font-size:12.5px; color:#64748b;">No hard-copy work uploaded yet.</div>`;
+      return;
+    }
+
+    container.innerHTML = "";
+    records.forEach(rec => {
+      const card = document.createElement("div");
+      card.className = "ss-hc-item";
+      card.innerHTML = `
+        <div class="ss-ai-row" style="margin-bottom:0;">
+          <span class="ss-badge ${rec.source === "Logout Handover" ? "logout" : ""}">${rec.source}</span>
+          <button type="button" class="ss-mini-btn" data-del="${rec.id}">🗑</button>
+        </div>
+        ${rec.fileType === "pdf"
+          ? `<div style="padding:18px; text-align:center; background:#e2e8f0; border-radius:6px; cursor:pointer;" data-view="${rec.id}">📄 PDF Document<br><small>${ssEscHtml(rec.fileName)}</small></div>`
+          : `<img src="${ssSafeDataUrl(rec.dataUrl)}" alt="Hard Copy" data-view="${rec.id}">`
+        }
+        <div><strong>${ssEscHtml(rec.staffName)}</strong> · <span style="color:#64748b;">${ssEscHtml(rec.timestamp)}</span></div>
+        <div>${ssEscHtml(rec.note || "")}</div>
+      `;
+      card.querySelector(`[data-view="${rec.id}"]`).onclick = () => showLightbox(rec);
+      card.querySelector(`[data-del="${rec.id}"]`).onclick = () => deleteHardCopyRecord(rec.id);
+      container.appendChild(card);
+    });
+  }
+
+  // =========================================================
+  // 3. OWNER PORTAL: TRANSLATOR + HARD-COPY PROOF VIEWER
+  // =========================================================
+  function detectScriptLang(text) {
+    if (/[\u0900-\u097F]/.test(text)) return "hi";
+    if (/[\u0C80-\u0CFF]/.test(text)) return "kn";
+    if (/[\u0C00-\u0C7F]/.test(text)) return "te";
+    if (/[\u0B80-\u0BFF]/.test(text)) return "ta";
+    if (/[\u0D00-\u0D7F]/.test(text)) return "ml";
+    return "en";
+  }
+
+  const transCache = JSON.parse(sessionStorage.getItem("ss_trans_cache") || "{}");
+
+  async function translateSingle(text, fromIso, toIso) {
+    if (!text || fromIso === toIso) return text;
+    const key = `${fromIso}|${toIso}|${text}`;
+    if (transCache[key]) return transCache[key];
+
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${fromIso}|${toIso}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const out = data?.responseData?.translatedText;
+    if (!out) throw new Error("No translation returned");
+
+    transCache[key] = out;
+    sessionStorage.setItem("ss_trans_cache", JSON.stringify(transCache));
+    return out;
+  }
+
+  async function translateText(text, fromIso, toIso) {
+    if (!text || fromIso === toIso) return text;
+    if (fromIso !== "en" && toIso !== "en") {
+      const enText = await translateSingle(text, fromIso, "en");
+      return await translateSingle(enText, "en", toIso);
+    }
+    return await translateSingle(text, fromIso, toIso);
+  }
+
+  function getSummaryColumnIndexes(table) {
+    const headers = Array.from(table.querySelectorAll("thead th"));
+    return headers
+      .map((th, idx) => ({ idx, text: th.textContent.trim().toUpperCase() }))
+      .filter(h => h.text.includes("WHAT THEY DID"))
+      .map(h => h.idx);
+  }
+
+  async function translateCell(td, ownerIso) {
+    const original = td.dataset.ssOriginal;
+    if (!original || original === "—" || original === "-") return;
+
+    const srcIso = detectScriptLang(original);
+    let box = td.querySelector(".ss-trans-wrap");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "ss-trans-wrap";
+      td.appendChild(box);
+    }
+
+    if (srcIso === ownerIso) {
+      box.innerHTML = `
+        <div class="ss-trans-meta">
+          <span>Language: <strong>${ISO_NAMES[srcIso]}</strong></span>
+          <button type="button" class="ss-mini-btn">🔊 Listen</button>
+        </div>
+      `;
+      box.querySelector("button").onclick = () => speak(original, ISO_TO_VOICE[ownerIso] || "en-IN");
+      return;
+    }
+
+    box.innerHTML = `
+      <div class="ss-trans-meta"><span>${ISO_NAMES[srcIso]} → ${ISO_NAMES[ownerIso]}</span></div>
+      <div>Translating...</div>
+    `;
+
+    try {
+      const translated = await translateText(original, srcIso, ownerIso);
+      box.innerHTML = `
+        <div class="ss-trans-meta">
+          <span><strong>${ISO_NAMES[srcIso]} → ${ISO_NAMES[ownerIso]}</strong></span>
+          <button type="button" class="ss-mini-btn">🔊 Listen</button>
+        </div>
+        <div>${ssEscHtml(translated)}</div>
+      `;
+      box.querySelector("button").onclick = () => speak(translated, ISO_TO_VOICE[ownerIso] || "en-IN");
+    } catch {
+      box.innerHTML = `<div style="color:#b91c1c;">Translation failed. Click Translate All Now to retry.</div>`;
+    }
+  }
+
+  function processOwnerTables() {
+    const ownerLang = localStorage.getItem("ss_owner_lang") || "en";
+    const autoOn = localStorage.getItem("ss_owner_autotrans") !== "false";
+
+    document.querySelectorAll("table").forEach(table => {
+      const colIndexes = getSummaryColumnIndexes(table);
+      if (colIndexes.length === 0) return;
+
+      table.querySelectorAll("tbody tr").forEach(tr => {
+        const cells = tr.querySelectorAll("td");
+        colIndexes.forEach(idx => {
+          const td = cells[idx];
+          if (!td) return;
+
+          const clone = td.cloneNode(true);
+          clone.querySelectorAll(".ss-trans-wrap").forEach(n => n.remove());
+          const cleanText = clone.textContent.trim();
+          if (!cleanText || cleanText === "—") return;
+
+          if (td.dataset.ssOriginal !== cleanText) {
+            td.dataset.ssOriginal = cleanText;
+            td.querySelectorAll(".ss-trans-wrap").forEach(n => n.remove());
+
+            if (autoOn) {
+              translateCell(td, ownerLang);
+            } else {
+              const box = document.createElement("div");
+              box.className = "ss-trans-wrap";
+              box.innerHTML = `
+                <div class="ss-trans-meta">
+                  <span>Detected: ${ISO_NAMES[detectScriptLang(cleanText)]}</span>
+                  <button type="button" class="ss-mini-btn">🌐 Translate</button>
+                </div>
+              `;
+              box.querySelector("button").onclick = () => {
+                const currentLang = document.getElementById("ssOwnerLangSelect")?.value || "en";
+                translateCell(td, currentLang);
+              };
+              td.appendChild(box);
+            }
+          }
+        });
+      });
+    });
+  }
+
+  function renderOwnerHardCopyList() {
+    const container = document.getElementById("ssOwnerHardCopyList");
+    if (!container) return;
+
+    const filter = document.getElementById("ssOwnerHcFilter")?.value || "ALL";
+    const ownerLang = document.getElementById("ssOwnerLangSelect")?.value || localStorage.getItem("ss_owner_lang") || "en";
+    const records = getHardCopyRecords().filter(r => filter === "ALL" || r.source === filter);
+
+    if (!records.length) {
+      container.innerHTML = `<div style="font-size:13px; color:#64748b;">No staff hard-copy or camera uploads recorded yet.</div>`;
+      return;
+    }
+
+    container.innerHTML = "";
+    records.forEach(async (rec) => {
+      const card = document.createElement("div");
+      card.className = "ss-hc-item";
+      card.innerHTML = `
+        <div class="ss-ai-row" style="margin-bottom:0;">
+          <span class="ss-badge ${rec.source === "Logout Handover" ? "logout" : ""}">${rec.source}</span>
+          <span style="font-size:11px; color:#64748b;">${rec.timestamp}</span>
+        </div>
+        ${rec.fileType === "pdf"
+          ? `<div style="padding:18px; text-align:center; background:#e2e8f0; border-radius:6px; cursor:pointer;" data-view="${rec.id}">📄 PDF Document<br><small>${ssEscHtml(rec.fileName)}</small></div>`
+          : `<img src="${ssSafeDataUrl(rec.dataUrl)}" alt="Staff Work" data-view="${rec.id}">`
+        }
+        <div><strong>Staff:</strong> ${ssEscHtml(rec.staffName)}</div>
+        <div><strong>Note:</strong> ${ssEscHtml(rec.note || "—")}</div>
+        <div class="ss-trans-wrap" id="ssOwnerHcTrans-${rec.id}" style="display:none;"></div>
+        <div class="ss-ai-row" style="margin-top:auto; margin-bottom:0;">
+          <button type="button" class="ss-mini-btn" data-open="${rec.id}">🔍 View Full</button>
+          <a href="${ssSafeDataUrl(rec.dataUrl)}" download="${ssEscHtml(rec.fileName || 'staff-work')}" class="ss-mini-btn" style="text-decoration:none;">⬇ Download</a>
+        </div>
+      `;
+      card.querySelector(`[data-view="${rec.id}"]`).onclick = () => showLightbox(rec);
+      card.querySelector(`[data-open="${rec.id}"]`).onclick = () => showLightbox(rec);
+      container.appendChild(card);
+
+      if (rec.note) {
+        const srcIso = detectScriptLang(rec.note);
+        if (srcIso !== ownerLang) {
+          const transEl = card.querySelector(`#ssOwnerHcTrans-${rec.id}`);
+          transEl.style.display = "block";
+          transEl.textContent = "Translating note...";
+          try {
+            const tr = await translateText(rec.note, srcIso, ownerLang);
+            transEl.innerHTML = `<strong>${ssEscHtml(ISO_NAMES[srcIso])} → ${ssEscHtml(ISO_NAMES[ownerLang])}:</strong> ${ssEscHtml(tr)}`;
+          } catch {
+            transEl.style.display = "none";
+          }
+        }
+      }
+    });
+  }
+
+  function enhanceOwnerPortal() {
+    const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4"));
+    const trackerTitle = headings.find(h => h.textContent.includes("Staff Activity & Shift Tracker"));
+    if (!trackerTitle) return;
+
+    if (!document.getElementById("ssOwnerTranslatorBar")) {
+      const savedOwnerLang = localStorage.getItem("ss_owner_lang") || "en";
+      const autoOn = localStorage.getItem("ss_owner_autotrans") !== "false";
+
+      const bar = document.createElement("div");
+      bar.id = "ssOwnerTranslatorBar";
+      bar.className = "ss-owner-bar";
+      bar.innerHTML = `
+        <strong>🌐 Owner Log Translator:</strong>
+        <label for="ssOwnerLangSelect" style="font-size:13px;">Translate staff notes to:</label>
+        <select id="ssOwnerLangSelect" class="ss-ai-select">
+          <option value="en" ${savedOwnerLang === "en" ? "selected" : ""}>English</option>
+          <option value="hi" ${savedOwnerLang === "hi" ? "selected" : ""}>Hindi (हिन्दी)</option>
+          <option value="kn" ${savedOwnerLang === "kn" ? "selected" : ""}>Kannada (ಕನ್ನಡ)</option>
+          <option value="te" ${savedOwnerLang === "te" ? "selected" : ""}>Telugu (తెలుగు)</option>
+          <option value="ta" ${savedOwnerLang === "ta" ? "selected" : ""}>Tamil (தமிழ்)</option>
+          <option value="ml" ${savedOwnerLang === "ml" ? "selected" : ""}>Malayalam (മലയാളം)</option>
+        </select>
+        <label style="font-size:13px; display:flex; align-items:center; gap:5px;">
+          <input type="checkbox" id="ssAutoTransCheck" ${autoOn ? "checked" : ""}> Auto-translate rows
+        </label>
+        <button type="button" id="ssTranslateAllRowsBtn" class="ss-ai-btn">Translate All Now</button>
+      `;
+
+      trackerTitle.parentElement.insertBefore(bar, trackerTitle.nextSibling);
+
+      function translateAllVisibleRows() {
+        const lang = bar.querySelector("#ssOwnerLangSelect").value;
+        document.querySelectorAll("td[data-ss-original]").forEach(td => translateCell(td, lang));
+        renderOwnerHardCopyList();
+      }
+
+      bar.querySelector("#ssOwnerLangSelect").addEventListener("change", (e) => {
+        localStorage.setItem("ss_owner_lang", e.target.value);
+        translateAllVisibleRows();
+      });
+
+      bar.querySelector("#ssAutoTransCheck").addEventListener("change", (e) => {
+        localStorage.setItem("ss_owner_autotrans", String(e.target.checked));
+        if (e.target.checked) translateAllVisibleRows();
+      });
+
+      bar.querySelector("#ssTranslateAllRowsBtn").addEventListener("click", translateAllVisibleRows);
+    }
+
+    if (!document.getElementById("ssOwnerHardCopyPanel")) {
+      const ownerPanel = document.createElement("div");
+      ownerPanel.id = "ssOwnerHardCopyPanel";
+      ownerPanel.className = "ss-hc-card";
+      ownerPanel.innerHTML = `
+        <div class="ss-ai-row">
+          <div>
+            <strong style="font-size:15px;">📁 Staff Hard-Copy Work & Camera Proof Records</strong>
+            <div style="font-size:12px; color:#475569;">All paper sheets & photos uploaded by staff from Dashboard or Logout.</div>
+          </div>
+          <select id="ssOwnerHcFilter" class="ss-ai-select">
+            <option value="ALL">All Uploads</option>
+            <option value="Dashboard Hard Copy">Dashboard Hard Copy</option>
+            <option value="Logout Handover">Logout Photo</option>
+          </select>
+        </div>
+        <div id="ssOwnerHardCopyList" class="ss-hc-grid"></div>
+      `;
+      const translatorBar = document.getElementById("ssOwnerTranslatorBar");
+      translatorBar.parentElement.insertBefore(ownerPanel, translatorBar.nextSibling);
+      ownerPanel.querySelector("#ssOwnerHcFilter").addEventListener("change", renderOwnerHardCopyList);
+      renderOwnerHardCopyList();
+    }
+  }
+
+  function renderAllHardCopyViews() {
+    renderStaffHardCopyList();
+    renderOwnerHardCopyList();
+  }
+  window.ssOnHardCopyUpdated = renderAllHardCopyViews;
+
+  function initAll() {
+    captureLoginStaffName();
+    enhanceLogoutModal();
+    enhanceStaffDashboard();
+    enhanceOwnerPortal();
+    processOwnerTables();
+  }
+
+  function startObserver() {
+    initAll();
+    const rootObserver = new MutationObserver((mutations) => {
+      const relevant = mutations.some(m =>
+        !m.target.closest?.(".ss-trans-wrap, .ss-ai-box, .ss-owner-bar, .ss-hc-card, .ss-cam-box")
+      );
+      if (relevant) initAll();
+    });
+    rootObserver.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("storage", (e) => {
+      if (e.key === HARDCOPY_KEY) renderAllHardCopyViews();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", startObserver);
+  } else {
+    startObserver();
+  }
+})();
+</script>
+</body>
+</html>

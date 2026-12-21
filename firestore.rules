@@ -1,0 +1,391 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Global Security Primitives
+    // ---------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapOwner() {
+      return isSignedIn() && request.auth.token.email == 'teamwave.gat26@gmail.com';
+    }
+
+    function userDocPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function isActiveUser() {
+      return isBootstrapOwner() || (
+        isSignedIn() &&
+        exists(userDocPath()) &&
+        get(userDocPath()).data.active == true
+      );
+    }
+
+    function isOwner() {
+      return isBootstrapOwner() || (
+        isSignedIn() &&
+        exists(userDocPath()) &&
+        get(userDocPath()).data.role == 'owner' &&
+        get(userDocPath()).data.active == true
+      );
+    }
+
+    function isValidCategory(catId) {
+      return catId in ['Food', 'Glassware', 'Chemicals', 'Electronics', 'Packaging'];
+    }
+
+    function isValidRole(role) {
+      return role in ['owner', 'staff'];
+    }
+
+    function isValidDataUrl(url) {
+      return url is string &&
+        url.size() >= 10 &&
+        url.size() <= 750000 &&
+        (url.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$') ||
+         url.matches('^data:application/pdf;base64,[A-Za-z0-9+/=]+$'));
+    }
+
+    // ---------------------------------------------------------
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // ---------------------------------------------------------
+    function isValidUserProfile(data) {
+      return data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        isValidRole(data.role) &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWarehouse(data, catId) {
+      return data.id is string && data.id == catId && isValidCategory(data.id) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidShelf(data, shelfId) {
+      return data.id is string && data.id == shelfId && data.id.size() <= 40 && data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.zone in ['A', 'B', 'C', 'D'] &&
+        data.length is number && data.length > 0 && data.length <= 10000 &&
+        data.width is number && data.width > 0 && data.width <= 10000 &&
+        data.height is number && data.height > 0 && data.height <= 10000 &&
+        data.level in ['Easy access', 'Standard', 'High level'] &&
+        data.condition is string && data.condition.size() >= 1 && data.condition.size() <= 60 &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data, catId) {
+      return data.id is number && data.id > 0 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+        data.category is string && data.category == catId && isValidCategory(data.category) &&
+        data.condition is string && data.condition.size() >= 1 && data.condition.size() <= 60 &&
+        data.length is number && data.length > 0 && data.length <= 10000 &&
+        data.width is number && data.width > 0 && data.width <= 10000 &&
+        data.height is number && data.height > 0 && data.height <= 10000 &&
+        data.weight is number && data.weight > 0 && data.weight <= 100000 &&
+        data.priority in ['High', 'Medium', 'Low'] &&
+        data.qty is number && data.qty >= 1 && data.qty <= 1000000 &&
+        data.pack is string && data.pack.size() >= 1 && data.pack.size() <= 40 &&
+        data.shelf is string && data.shelf.size() <= 40 &&
+        data.status in ['Allocated', 'Unallocated'] &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMovement(data, movementId) {
+      return data.id is string && data.id == movementId && data.id.size() <= 80 && data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.date is string && data.date.size() >= 1 && data.date.size() <= 64 &&
+        data.product is string && data.product.size() >= 1 && data.product.size() <= 200 &&
+        data.type is string && data.type.size() >= 1 && data.type.size() <= 60 &&
+        data.location is string && data.location.size() <= 60 &&
+        data.note is string && data.note.size() <= 500 &&
+        data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128 &&
+        data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 120 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSession(data, sessionId) {
+      return data.id is string && data.id == sessionId && data.id.size() <= 80 && data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.staffName is string && data.staffName.size() >= 1 && data.staffName.size() <= 120 &&
+        isValidRole(data.role) &&
+        data.category is string && data.category.size() <= 40 &&
+        data.loginTime is string && data.loginTime.size() >= 1 && data.loginTime.size() <= 64 &&
+        data.loginIso is number && data.loginIso > 0 &&
+        (data.logoutTime == null || (data.logoutTime is string && data.logoutTime.size() <= 64)) &&
+        (data.logoutIso == null || (data.logoutIso is number && data.logoutIso >= data.loginIso)) &&
+        data.shiftSummary is string && data.shiftSummary.size() <= 2000 &&
+        data.status in ['Active', 'Completed'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidActivity(data, activityId) {
+      return data.id is string && data.id == activityId && data.id.size() <= 80 && data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.sessionId is string && data.sessionId.size() >= 1 && data.sessionId.size() <= 80 &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.staffName is string && data.staffName.size() >= 1 && data.staffName.size() <= 120 &&
+        isValidRole(data.role) &&
+        data.category is string && data.category.size() <= 40 &&
+        data.timestamp is string && data.timestamp.size() >= 1 && data.timestamp.size() <= 64 &&
+        data.iso is number && data.iso > 0 &&
+        data.actionType is string && data.actionType.size() >= 1 && data.actionType.size() <= 60 &&
+        data.detail is string && data.detail.size() <= 1000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidHardCopyRecord(data, recordId) {
+      return data.id is string && data.id == recordId && data.id.size() <= 80 && data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.staffName is string && data.staffName.size() >= 1 && data.staffName.size() <= 120 &&
+        data.source in ['Dashboard Hard Copy', 'Logout Handover'] &&
+        data.note is string && data.note.size() <= 1000 &&
+        data.timestamp is string && data.timestamp.size() >= 1 && data.timestamp.size() <= 64 &&
+        data.iso is number && data.iso > 0 &&
+        data.fileType in ['image', 'pdf'] &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 200 &&
+        isValidDataUrl(data.dataUrl) &&
+        data.createdAt is timestamp;
+    }
+
+    // ---------------------------------------------------------
+    // /users/{userId} — PII Isolated Profiles & RBAC Roles
+    // ---------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isOwner());
+      allow list: if isOwner();
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUserProfile(incoming()) &&
+        incoming().keys().hasAll(['uid', 'displayName', 'email', 'role', 'active', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['uid', 'displayName', 'email', 'role', 'active', 'createdAt', 'updatedAt']) &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (isBootstrapOwner() && incoming().role == 'owner' && incoming().active == true) ||
+          (incoming().role == 'staff' && incoming().active == true)
+        );
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isOwner() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'active', 'updatedAt'])) ||
+          (request.auth.uid == userId &&
+            existing().active == true &&
+            incoming().role == existing().role &&
+            incoming().active == existing().active &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']))
+        );
+
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------
+    // /warehouses/{catId} — Parent Container & Inventory
+    // ---------------------------------------------------------
+    match /warehouses/{catId} {
+      allow get: if isActiveUser() && isValidCategory(catId);
+      allow list: if isActiveUser();
+
+      allow create: if isActiveUser() &&
+        isValidCategory(catId) &&
+        isValidWarehouse(incoming(), catId) &&
+        incoming().keys().hasAll(['id', 'name', 'updatedAt']) &&
+        incoming().keys().hasOnly(['id', 'name', 'updatedAt']) &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isActiveUser() &&
+        isValidCategory(catId) &&
+        isValidWarehouse(incoming(), catId) &&
+        incoming().id == existing().id &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt']);
+
+      allow delete: if false;
+
+      match /shelves/{shelfId} {
+        allow get: if isActiveUser() && isValidCategory(catId) && isValidId(shelfId);
+        allow list: if isActiveUser() && isValidCategory(catId);
+
+        allow create: if isActiveUser() &&
+          isValidCategory(catId) &&
+          isValidId(shelfId) &&
+          isValidShelf(incoming(), shelfId) &&
+          incoming().keys().hasAll(['id', 'zone', 'length', 'width', 'height', 'level', 'condition', 'updatedBy', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['id', 'zone', 'length', 'width', 'height', 'level', 'condition', 'updatedBy', 'createdAt', 'updatedAt']) &&
+          incoming().updatedBy == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isActiveUser() &&
+          isValidCategory(catId) &&
+          isValidId(shelfId) &&
+          isValidShelf(incoming(), shelfId) &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedBy == request.auth.uid &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['zone', 'length', 'width', 'height', 'level', 'condition', 'updatedBy', 'updatedAt']);
+
+        allow delete: if isOwner() && isValidCategory(catId) && isValidId(shelfId);
+      }
+
+      match /products/{productId} {
+        allow get: if isActiveUser() && isValidCategory(catId) && isValidId(productId);
+        allow list: if isActiveUser() && isValidCategory(catId);
+
+        allow create: if isActiveUser() &&
+          isValidCategory(catId) &&
+          isValidId(productId) &&
+          isValidProduct(incoming(), catId) &&
+          incoming().keys().hasAll(['id', 'name', 'category', 'condition', 'length', 'width', 'height', 'weight', 'priority', 'qty', 'pack', 'shelf', 'status', 'updatedBy', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['id', 'name', 'category', 'condition', 'length', 'width', 'height', 'weight', 'priority', 'qty', 'pack', 'shelf', 'status', 'updatedBy', 'createdAt', 'updatedAt']) &&
+          incoming().updatedBy == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isActiveUser() &&
+          isValidCategory(catId) &&
+          isValidId(productId) &&
+          isValidProduct(incoming(), catId) &&
+          incoming().id == existing().id &&
+          incoming().category == existing().category &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedBy == request.auth.uid &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'condition', 'length', 'width', 'height', 'weight', 'priority', 'qty', 'pack', 'shelf', 'status', 'updatedBy', 'updatedAt']);
+
+        allow delete: if isOwner() && isValidCategory(catId) && isValidId(productId);
+      }
+
+      match /movements/{movementId} {
+        allow get: if isActiveUser() && isValidCategory(catId) && isValidId(movementId);
+        allow list: if isActiveUser() && isValidCategory(catId);
+
+        allow create: if isActiveUser() &&
+          isValidCategory(catId) &&
+          isValidId(movementId) &&
+          isValidMovement(incoming(), movementId) &&
+          incoming().keys().hasAll(['id', 'date', 'product', 'type', 'location', 'note', 'actorUid', 'actorName', 'createdAt']) &&
+          incoming().keys().hasOnly(['id', 'date', 'product', 'type', 'location', 'note', 'actorUid', 'actorName', 'createdAt']) &&
+          incoming().actorUid == request.auth.uid &&
+          incoming().createdAt == request.time;
+
+        allow update: if false;
+        allow delete: if isOwner() && isValidCategory(catId) && isValidId(movementId);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // /sessions/{sessionId} — Staff & Owner Shift Sessions
+    // ---------------------------------------------------------
+    match /sessions/{sessionId} {
+      allow get: if isActiveUser() && isValidId(sessionId) && (isOwner() || existing().userId == request.auth.uid);
+      allow list: if isActiveUser() && (isOwner() || resource.data.userId == request.auth.uid);
+
+      allow create: if isActiveUser() &&
+        isValidId(sessionId) &&
+        isValidSession(incoming(), sessionId) &&
+        incoming().keys().hasAll(['id', 'userId', 'staffName', 'role', 'category', 'loginTime', 'loginIso', 'logoutTime', 'logoutIso', 'shiftSummary', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['id', 'userId', 'staffName', 'role', 'category', 'loginTime', 'loginIso', 'logoutTime', 'logoutIso', 'shiftSummary', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'Active' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (incoming().role == 'staff' || isOwner());
+
+      allow update: if isActiveUser() &&
+        isValidId(sessionId) &&
+        isValidSession(incoming(), sessionId) &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().role == existing().role &&
+        incoming().loginTime == existing().loginTime &&
+        incoming().loginIso == existing().loginIso &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isOwner() && incoming().diff(existing()).affectedKeys().hasOnly(['category', 'logoutTime', 'logoutIso', 'shiftSummary', 'status', 'updatedAt'])) ||
+          (existing().userId == request.auth.uid &&
+            existing().status == 'Active' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['category', 'logoutTime', 'logoutIso', 'shiftSummary', 'status', 'updatedAt']))
+        );
+
+      allow delete: if isOwner() && isValidId(sessionId);
+    }
+
+    // ---------------------------------------------------------
+    // /activities/{activityId} — Append-Only Staff Activity Log
+    // ---------------------------------------------------------
+    match /activities/{activityId} {
+      allow get: if isActiveUser() && isValidId(activityId) && (isOwner() || existing().userId == request.auth.uid);
+      allow list: if isActiveUser() && (isOwner() || resource.data.userId == request.auth.uid);
+
+      allow create: if isActiveUser() &&
+        isValidId(activityId) &&
+        isValidActivity(incoming(), activityId) &&
+        incoming().keys().hasAll(['id', 'sessionId', 'userId', 'staffName', 'role', 'category', 'timestamp', 'iso', 'actionType', 'detail', 'createdAt']) &&
+        incoming().keys().hasOnly(['id', 'sessionId', 'userId', 'staffName', 'role', 'category', 'timestamp', 'iso', 'actionType', 'detail', 'createdAt']) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        (incoming().role == 'staff' || isOwner());
+
+      allow update: if false;
+      allow delete: if isOwner() && isValidId(activityId);
+    }
+
+    // ---------------------------------------------------------
+    // /hardCopyRecords/{recordId} — Hard-Copy Camera / PDF Proofs
+    // ---------------------------------------------------------
+    match /hardCopyRecords/{recordId} {
+      allow get: if isActiveUser() && isValidId(recordId) && (isOwner() || existing().userId == request.auth.uid);
+      allow list: if isActiveUser() && (isOwner() || resource.data.userId == request.auth.uid);
+
+      allow create: if isActiveUser() &&
+        isValidId(recordId) &&
+        isValidHardCopyRecord(incoming(), recordId) &&
+        incoming().keys().hasAll(['id', 'userId', 'staffName', 'source', 'note', 'timestamp', 'iso', 'fileType', 'fileName', 'dataUrl', 'createdAt']) &&
+        incoming().keys().hasOnly(['id', 'userId', 'staffName', 'source', 'note', 'timestamp', 'iso', 'fileType', 'fileName', 'dataUrl', 'createdAt']) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isActiveUser() && isValidId(recordId) && (isOwner() || existing().userId == request.auth.uid);
+    }
+  }
+}
