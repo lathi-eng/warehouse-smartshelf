@@ -1769,56 +1769,6 @@ input.ro {
   opacity: 0.6;
   cursor: not-allowed;
 }
-.pw-input-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.pw-input-wrap input {
-  padding-right: 64px;
-}
-.pw-toggle-btn {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink2);
-  font-size: 11px;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 6px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.pw-toggle-btn:hover {
-  color: var(--ink);
-  border-color: var(--accent);
-}
-.pw-setup-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 10px;
-  border: 1px solid var(--accent-border);
-  background: var(--tint);
-}
-.pw-setup-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink);
-}
-.pw-setup-note {
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: var(--ink2);
-}
-.pw-setup-note code {
-  font-family: var(--mono);
-  font-size: 11px;
-}
 .auth-role-note {
   margin-top: 12px;
   padding: 10px 12px;

@@ -131,8 +131,6 @@ let loginRoleSelection: UserRole = 'staff';
 let selectedRackShelf = '';
 let selectedOwnerSessionId = '';
 let signingIn = false;
-let accessVerificationToken: string | null = null;
-let accessVerifiedRole: UserRole | null = null;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
 let unsubSessions: Unsubscribe | null = null;
@@ -319,135 +317,6 @@ function setUser(): void {
   if (dashName && (!dashName.value || dashName.value === 'Warehouse Staff')) dashName.value = n;
 }
 
-function resetLoginPasswordInput(): void {
-  const pwInput = el<HTMLInputElement>('loginPassword');
-  const toggleBtn = el<HTMLButtonElement>('toggleLoginPwBtn');
-  if (pwInput) {
-    pwInput.value = '';
-    pwInput.type = 'password';
-  }
-  if (toggleBtn) {
-    toggleBtn.textContent = 'Show';
-    toggleBtn.setAttribute('aria-pressed', 'false');
-    toggleBtn.setAttribute('aria-label', 'Show password');
-  }
-}
-
-function toggleLoginPasswordVisibility(): void {
-  const pwInput = el<HTMLInputElement>('loginPassword');
-  const toggleBtn = el<HTMLButtonElement>('toggleLoginPwBtn');
-  if (!pwInput || !toggleBtn) return;
-  const showing = pwInput.type === 'text';
-  pwInput.type = showing ? 'password' : 'text';
-  toggleBtn.textContent = showing ? 'Show' : 'Hide';
-  toggleBtn.setAttribute('aria-pressed', String(!showing));
-  toggleBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
-}
-
-function setLoginError(message: string | null): void {
-  const err = el('loginErr');
-  if (!err) return;
-  if (!message) {
-    err.textContent = '';
-    err.style.display = 'none';
-  } else {
-    err.textContent = message;
-    err.style.display = 'block';
-  }
-}
-
-async function refreshPasscodeStatus(): Promise<void> {
-  const panel = el('loginSetupPanel');
-  const staffGroup = el('setupStaffGroup');
-  const ownerGroup = el('setupOwnerGroup');
-  const submitBtn = el<HTMLButtonElement>('loginSubmitBtn');
-  try {
-    const res = await fetch('/api/auth/passcode-status', { cache: 'no-store' });
-    const ct = res.headers.get('content-type') || '';
-    if (!res.ok || !ct.includes('application/json')) {
-      if (panel) panel.style.display = 'none';
-      if (submitBtn) submitBtn.disabled = false;
-      setLoginError('Password verification server is unavailable. Run with server.ts and set STAFF_ACCESS_PASSCODE and OWNER_ACCESS_PASSCODE.');
-      return;
-    }
-    const status = (await res.json()) as { staffConfigured?: boolean; ownerConfigured?: boolean };
-    const needStaff = !status.staffConfigured;
-    const needOwner = !status.ownerConfigured;
-    const pwGroup = el('loginPasswordGroup');
-    if (needStaff || needOwner) {
-      if (panel) panel.style.display = 'flex';
-      if (staffGroup) staffGroup.style.display = needStaff ? 'flex' : 'none';
-      if (ownerGroup) ownerGroup.style.display = needOwner ? 'flex' : 'none';
-      if (pwGroup) pwGroup.style.display = 'none';
-      if (submitBtn) submitBtn.style.display = 'none';
-      setLoginError(null);
-    } else {
-      if (panel) panel.style.display = 'none';
-      if (pwGroup) pwGroup.style.display = 'flex';
-      if (submitBtn) submitBtn.style.display = 'inline-flex';
-    }
-  } catch {
-    if (panel) panel.style.display = 'none';
-    setLoginError('Could not reach the password verification server. Please check your connection and try again.');
-  }
-}
-
-async function submitInitialPasscodes(): Promise<void> {
-  const staffInp = el<HTMLInputElement>('setupStaffPassword');
-  const ownerInp = el<HTMLInputElement>('setupOwnerPassword');
-  const staffGroup = el('setupStaffGroup');
-  const ownerGroup = el('setupOwnerGroup');
-  const saveBtn = el<HTMLButtonElement>('saveSetupPwBtn');
-
-  const needStaff = staffGroup ? staffGroup.style.display !== 'none' : true;
-  const needOwner = ownerGroup ? ownerGroup.style.display !== 'none' : true;
-  const staffPasscode = needStaff ? (staffInp?.value.trim() || '') : '';
-  const ownerPasscode = needOwner ? (ownerInp?.value.trim() || '') : '';
-
-  if (needStaff && staffPasscode.length < 6) {
-    setLoginError('Staff access password must be at least 6 characters.');
-    staffInp?.focus();
-    return;
-  }
-  if (needOwner && ownerPasscode.length < 6) {
-    setLoginError('Owner access password must be at least 6 characters.');
-    ownerInp?.focus();
-    return;
-  }
-
-  setLoginError(null);
-  if (saveBtn) saveBtn.disabled = true;
-  try {
-    const res = await fetch('/api/auth/setup-passcodes', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        staffPasscode: needStaff ? staffPasscode : undefined,
-        ownerPasscode: needOwner ? ownerPasscode : undefined,
-      }),
-    });
-    const data = (await res.json().catch(() => ({}))) as { error?: string };
-    if (!res.ok) {
-      setLoginError(data.error || 'Could not save initial access passwords.');
-      return;
-    }
-    if (staffInp) staffInp.value = '';
-    if (ownerInp) ownerInp.value = '';
-    const panel = el('loginSetupPanel');
-    const pwGroup = el('loginPasswordGroup');
-    const submitBtn = el<HTMLButtonElement>('loginSubmitBtn');
-    if (panel) panel.style.display = 'none';
-    if (pwGroup) pwGroup.style.display = 'flex';
-    if (submitBtn) submitBtn.style.display = 'inline-flex';
-    toast('Access passwords saved securely. Enter your password to sign in.');
-    el<HTMLInputElement>('loginPassword')?.focus();
-  } catch {
-    setLoginError('Could not reach the server to save access passwords.');
-  } finally {
-    if (saveBtn) saveBtn.disabled = false;
-  }
-}
-
 function setLoginRole(r: UserRole): void {
   loginRoleSelection = r;
   el('tabStaff')?.classList.toggle('active', r === 'staff');
@@ -457,28 +326,24 @@ function setLoginRole(r: UserRole): void {
   const desc = el('loginRoleDesc');
   if (desc) {
     desc.textContent = r === 'owner'
-      ? 'Enter the owner access password and sign in with a verified owner Google account to monitor staff shifts, handover notes, hard-copy proofs, and team access.'
-      : 'Enter the staff access password and sign in securely with your Google account to manage shelves, inventory, voice shift handovers, and hard-copy uploads.';
+      ? 'Sign in with a verified owner Google account to monitor staff shifts, handover notes, hard-copy proofs, and team access.'
+      : 'Sign in securely with your Google account to manage shelves, inventory, voice shift handovers, and hard-copy uploads.';
   }
-  const pwLabel = el('loginPasswordLabel');
-  if (pwLabel) pwLabel.textContent = r === 'owner' ? 'OWNER ACCESS PASSWORD *' : 'STAFF ACCESS PASSWORD *';
-  const pwInput = el<HTMLInputElement>('loginPassword');
-  if (pwInput) pwInput.placeholder = r === 'owner' ? 'Enter Warehouse Owner password' : 'Enter Warehouse Staff password';
-  resetLoginPasswordInput();
   const btnLabel = document.querySelector('#loginSubmitBtn span');
   if (btnLabel) btnLabel.textContent = r === 'owner' ? 'Continue with Google (Owner)' : 'Continue with Google (Staff)';
   const hint = el('loginHint');
   if (hint) {
     hint.innerHTML = r === 'owner'
-      ? `Password verification and verified owner account <span class="mono">${esc(BOOTSTRAP_OWNER_EMAIL)}</span> (or approved owners) are required.`
-      : 'An access password and verified Google account are both required before entering the workspace.';
+      ? `Owner access is verified server-side for <span class="mono">${esc(BOOTSTRAP_OWNER_EMAIL)}</span> or owner-approved accounts.`
+      : 'All sessions, inventory changes, and hard-copy uploads are authenticated and synced to Cloud Firestore.';
   }
-  setLoginError(null);
+  const err = el('loginErr');
+  if (err) err.style.display = 'none';
 }
 
 function openShowcaseLogin(role?: UserRole): void {
   setLoginRole(role || 'staff');
-  if (authUser && userProfile && userProfile.active && accessVerificationToken) {
+  if (authUser && userProfile && userProfile.active) {
     startWorkspace();
     return;
   }
@@ -486,8 +351,6 @@ function openShowcaseLogin(role?: UserRole): void {
 }
 
 function closeLoginModal(): void {
-  resetLoginPasswordInput();
-  setLoginError(null);
   el('login')?.classList.remove('show');
 }
 
@@ -503,90 +366,27 @@ function openShowcasePreview(): void {
 function showLogin(): void {
   el('picker')?.classList.remove('show');
   el('login')?.classList.add('show');
-  resetLoginPasswordInput();
-  setLoginError(null);
-  void refreshPasscodeStatus();
 }
 
 async function doGoogleLogin(): Promise<void> {
   if (signingIn) return;
+  const err = el('loginErr');
   const btn = el<HTMLButtonElement>('loginSubmitBtn');
   const nameInput = el<HTMLInputElement>('loginDisplayName');
-  const pwInput = el<HTMLInputElement>('loginPassword');
   const preferredName = nameInput?.value.trim() || '';
-  const passcode = pwInput?.value.trim() || '';
-  const roleLabel = loginRoleSelection === 'owner' ? 'Warehouse Owner' : 'Warehouse Staff';
-
-  if (!passcode) {
-    setLoginError(`Please enter the compulsory ${roleLabel} access password before signing in.`);
-    pwInput?.focus();
-    return;
-  }
 
   signingIn = true;
   if (btn) btn.disabled = true;
-  setLoginError(null);
+  if (err) err.style.display = 'none';
 
   try {
-    // 1. Verify the compulsory role password on the server before launching Google sign-in.
-    const verifyRes = await fetch('/api/auth/verify-passcode', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ role: loginRoleSelection, passcode }),
-    });
-    const verifyCt = verifyRes.headers.get('content-type') || '';
-    if (!verifyCt.includes('application/json')) {
-      throw new Error('Password verification server is unavailable. Run the full-stack server to sign in.');
-    }
-    const verifyData = (await verifyRes.json()) as {
-      ok?: boolean;
-      role?: UserRole;
-      verificationToken?: string;
-      error?: string;
-      needsSetup?: boolean;
-    };
-    if (!verifyRes.ok || !verifyData.ok || !verifyData.verificationToken) {
-      if (verifyData.needsSetup) void refreshPasscodeStatus();
-      pwInput?.focus();
-      pwInput?.select();
-      throw new Error(verifyData.error || `Incorrect password for ${roleLabel} access.`);
-    }
-
-    // Keep token strictly in JS memory (never localStorage / sessionStorage).
-    accessVerificationToken = verifyData.verificationToken;
-    accessVerifiedRole = verifyData.role || loginRoleSelection;
-    if (accessVerifiedRole !== loginRoleSelection) {
-      accessVerificationToken = null;
-      accessVerifiedRole = null;
-      throw new Error(`Password verification failed for ${roleLabel} access.`);
-    }
-    resetLoginPasswordInput();
-
-    // 2. Confirm token is still valid and complete Google authentication.
-    const checkRes = await fetch('/api/auth/check-token', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessVerificationToken}`,
-      },
-      body: JSON.stringify({ role: loginRoleSelection }),
-    });
-    if (!checkRes.ok) {
-      accessVerificationToken = null;
-      accessVerifiedRole = null;
-      throw new Error('Password verification expired. Please enter your password again.');
-    }
     const user = await signInWithGoogle();
     if (!user.emailVerified) {
-      accessVerificationToken = null;
-      accessVerifiedRole = null;
       await signOutUser();
       throw new Error('Your Google account email must be verified before accessing SmartShelf.');
     }
     const profile = await ensureUserProfile(user, preferredName || undefined);
     if (!profile.active) {
-      accessVerificationToken = null;
-      accessVerifiedRole = null;
       await signOutUser();
       throw new Error('This account has been suspended by the warehouse owner.');
     }
@@ -604,7 +404,10 @@ async function doGoogleLogin(): Promise<void> {
     el('login')?.classList.remove('show');
     startWorkspace();
   } catch (e) {
-    setLoginError(friendlyCloudErr(e, e instanceof Error ? e.message : 'Sign-in failed. Please try again.'));
+    if (err) {
+      err.textContent = friendlyCloudErr(e, e instanceof Error ? e.message : 'Sign-in failed. Please try again.');
+      err.style.display = 'block';
+    }
   } finally {
     signingIn = false;
     if (btn) btn.disabled = false;
@@ -763,8 +566,6 @@ async function completeLogout(shiftSummary: string): Promise<void> {
   }
   authUser = null;
   userProfile = null;
-  accessVerificationToken = null;
-  accessVerifiedRole = null;
   curSessionId = '';
   sSet('ss_session_id', null);
   sessions = [];
@@ -1856,8 +1657,6 @@ export function initSmartShelf(): void {
     openShowcasePreview,
     showLogin,
     doGoogleLogin,
-    toggleLoginPasswordVisibility,
-    submitInitialPasscodes,
     handleLogoutClick,
     openLogoutModal,
     closeLogoutModal,
@@ -1896,12 +1695,6 @@ export function initSmartShelf(): void {
   });
 
   bindKvControls();
-  el<HTMLInputElement>('loginPassword')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      void doGoogleLogin();
-    }
-  });
   window.addEventListener('resize', kvLayout);
   window.addEventListener('scroll', kvOnScroll, { passive: true });
   if (document.fonts && document.fonts.ready) void document.fonts.ready.then(kvLayout);
