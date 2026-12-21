@@ -656,10 +656,36 @@
           <button type="button" class="role-tab active" id="tabStaff" onclick="setLoginRole('staff')">Warehouse Staff</button>
           <button type="button" class="role-tab" id="tabOwner" onclick="setLoginRole('owner')">Warehouse Owner</button>
         </div>
-        <div class="formgroup">
-          <label for="loginDisplayName">DISPLAY NAME (OPTIONAL)</label>
-          <input id="loginDisplayName" placeholder="Uses your Google name if left blank" autocomplete="name" />
-        </div>
+        <form id="emailAuthForm" class="email-auth-form" onsubmit="doEmailAuth(event)" novalidate>
+          <div class="formgroup">
+            <label for="loginDisplayName">DISPLAY NAME (OPTIONAL)</label>
+            <input id="loginDisplayName" placeholder="Uses your account name if left blank" autocomplete="name" />
+          </div>
+          <div class="formgroup">
+            <label for="loginEmail">EMAIL ADDRESS *</label>
+            <input id="loginEmail" type="email" required placeholder="name@company.com" autocomplete="email" />
+          </div>
+          <div class="formgroup">
+            <label for="loginPassword">PASSWORD *</label>
+            <div class="pw-input-wrap">
+              <input id="loginPassword" type="password" required minlength="6" placeholder="Enter your password" autocomplete="current-password" />
+              <button
+                type="button"
+                class="pw-toggle-btn"
+                id="toggleLoginPwBtn"
+                aria-label="Show password"
+                aria-pressed="false"
+                onclick="toggleLoginPasswordVisibility()"
+              >Show</button>
+            </div>
+          </div>
+          <button type="submit" class="btn primary email-submit-btn" id="emailAuthSubmitBtn">Sign In with Email</button>
+          <div class="auth-inline-links">
+            <button type="button" class="auth-link-btn" id="emailModeToggleBtn" onclick="toggleEmailAuthMode()">Create account</button>
+            <button type="button" class="auth-link-btn" id="forgotPwBtn" onclick="handleForgotPassword()">Forgot password?</button>
+          </div>
+        </form>
+        <div class="auth-divider"><span>or</span></div>
         <button type="button" class="google-auth-btn" id="loginSubmitBtn" onclick="doGoogleLogin()">
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
@@ -669,6 +695,8 @@
           </svg>
           <span>Continue with Google (Staff)</span>
         </button>
+        <div id="loginInfo" style="display:none"></div>
+        <button type="button" class="auth-link-btn" id="resendVerifyBtn" style="display:none" onclick="handleResendVerification()">Resend verification email</button>
         <div id="loginErr"></div>
         <div class="auth-role-note" id="loginHint">
           All sessions, inventory changes, and hard-copy uploads are authenticated and synced to Cloud Firestore.

@@ -9,11 +9,15 @@ import {
   ensureWarehouseDoc,
   listAllUsers,
   loadWarehouseData,
+  registerWithEmail,
+  resendVerificationEmail,
   saveHardCopyToCloud,
   saveMovement,
   saveProduct,
   saveShelf,
   seedWarehouseBatch,
+  sendPasswordReset,
+  signInWithEmail,
   signInWithGoogle,
   signOutUser,
   subscribeActivities,
@@ -131,6 +135,8 @@ let loginRoleSelection: UserRole = 'staff';
 let selectedRackShelf = '';
 let selectedOwnerSessionId = '';
 let signingIn = false;
+let emailAuthMode: 'signin' | 'signup' = 'signin';
+let pendingVerifyUser: User | null = null;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
 let unsubSessions: Unsubscribe | null = null;
@@ -317,6 +323,84 @@ function setUser(): void {
   if (dashName && (!dashName.value || dashName.value === 'Warehouse Staff')) dashName.value = n;
 }
 
+function setLoginFeedback(opts: { error?: string | null; info?: string | null; showResend?: boolean }): void {
+  const err = el('loginErr');
+  const info = el('loginInfo');
+  const resendBtn = el<HTMLButtonElement>('resendVerifyBtn');
+  if (err) {
+    err.textContent = opts.error || '';
+    err.style.display = opts.error ? 'block' : 'none';
+  }
+  if (info) {
+    info.textContent = opts.info || '';
+    info.style.display = opts.info ? 'block' : 'none';
+  }
+  if (resendBtn) {
+    resendBtn.style.display = opts.showResend ? 'inline-block' : 'none';
+  }
+}
+
+function friendlyAuthErr(err: unknown, fallback: string): string {
+  const code = (err as { code?: string } | null)?.code || '';
+  if (code === 'auth/operation-not-allowed') {
+    return 'Email/Password sign-in is not enabled yet. Turn it on in Firebase Console → Authentication → Sign-in method → Email/Password.';
+  }
+  if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+    return 'Invalid email or password. Double-check your credentials or click Create account.';
+  }
+  if (code === 'auth/invalid-email') return 'Please enter a valid email address.';
+  if (code === 'auth/email-already-in-use') return 'An account with this email already exists. Switch to Sign In with Email.';
+  if (code === 'auth/weak-password') return 'Password must be at least 6 characters long.';
+  if (code === 'auth/too-many-requests') return 'Too many attempts. Please wait a minute and try again.';
+  if (code === 'auth/popup-closed-by-user') return 'Google sign-in popup was closed before completing sign-in.';
+  return friendlyCloudErr(err, err instanceof Error ? err.message : fallback);
+}
+
+function toggleLoginPasswordVisibility(): void {
+  const pwInput = el<HTMLInputElement>('loginPassword');
+  const toggleBtn = el<HTMLButtonElement>('toggleLoginPwBtn');
+  if (!pwInput || !toggleBtn) return;
+  const showing = pwInput.type === 'text';
+  pwInput.type = showing ? 'password' : 'text';
+  toggleBtn.textContent = showing ? 'Show' : 'Hide';
+  toggleBtn.setAttribute('aria-pressed', String(!showing));
+  toggleBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+}
+
+function setEmailAuthMode(mode: 'signin' | 'signup'): void {
+  emailAuthMode = mode;
+  const submitBtn = el<HTMLButtonElement>('emailAuthSubmitBtn');
+  const toggleBtn = el<HTMLButtonElement>('emailModeToggleBtn');
+  const pwInput = el<HTMLInputElement>('loginPassword');
+  const forgotBtn = el<HTMLButtonElement>('forgotPwBtn');
+  if (submitBtn) submitBtn.textContent = mode === 'signup' ? 'Create Account' : 'Sign In with Email';
+  if (toggleBtn) toggleBtn.textContent = mode === 'signup' ? 'Already have an account? Sign in' : 'Create account';
+  if (pwInput) {
+    pwInput.autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
+    pwInput.placeholder = mode === 'signup' ? 'Choose a password (min 6 chars)' : 'Enter your password';
+  }
+  if (forgotBtn) forgotBtn.style.display = mode === 'signup' ? 'none' : 'inline-block';
+  setLoginFeedback({});
+}
+
+function toggleEmailAuthMode(): void {
+  setEmailAuthMode(emailAuthMode === 'signin' ? 'signup' : 'signin');
+}
+
+function resetLoginPasswordField(): void {
+  const pwInput = el<HTMLInputElement>('loginPassword');
+  const toggleBtn = el<HTMLButtonElement>('toggleLoginPwBtn');
+  if (pwInput) {
+    pwInput.value = '';
+    pwInput.type = 'password';
+  }
+  if (toggleBtn) {
+    toggleBtn.textContent = 'Show';
+    toggleBtn.setAttribute('aria-pressed', 'false');
+    toggleBtn.setAttribute('aria-label', 'Show password');
+  }
+}
+
 function setLoginRole(r: UserRole): void {
   loginRoleSelection = r;
   el('tabStaff')?.classList.toggle('active', r === 'staff');
@@ -326,8 +410,8 @@ function setLoginRole(r: UserRole): void {
   const desc = el('loginRoleDesc');
   if (desc) {
     desc.textContent = r === 'owner'
-      ? 'Sign in with a verified owner Google account to monitor staff shifts, handover notes, hard-copy proofs, and team access.'
-      : 'Sign in securely with your Google account to manage shelves, inventory, voice shift handovers, and hard-copy uploads.';
+      ? 'Sign in with a verified owner email & password or Google account to monitor staff shifts, handover notes, hard-copy proofs, and team access.'
+      : 'Sign in with your email & password or Google account to manage shelves, inventory, voice shift handovers, and hard-copy uploads.';
   }
   const btnLabel = document.querySelector('#loginSubmitBtn span');
   if (btnLabel) btnLabel.textContent = r === 'owner' ? 'Continue with Google (Owner)' : 'Continue with Google (Staff)';
@@ -337,8 +421,7 @@ function setLoginRole(r: UserRole): void {
       ? `Owner access is verified server-side for <span class="mono">${esc(BOOTSTRAP_OWNER_EMAIL)}</span> or owner-approved accounts.`
       : 'All sessions, inventory changes, and hard-copy uploads are authenticated and synced to Cloud Firestore.';
   }
-  const err = el('loginErr');
-  if (err) err.style.display = 'none';
+  setLoginFeedback({});
 }
 
 function openShowcaseLogin(role?: UserRole): void {
@@ -351,6 +434,9 @@ function openShowcaseLogin(role?: UserRole): void {
 }
 
 function closeLoginModal(): void {
+  resetLoginPasswordField();
+  pendingVerifyUser = null;
+  setLoginFeedback({});
   el('login')?.classList.remove('show');
 }
 
@@ -366,51 +452,176 @@ function openShowcasePreview(): void {
 function showLogin(): void {
   el('picker')?.classList.remove('show');
   el('login')?.classList.add('show');
+  setEmailAuthMode('signin');
+}
+
+async function finishAuthenticatedUser(user: User, preferredName: string): Promise<void> {
+  if (!user.emailVerified) {
+    pendingVerifyUser = user;
+    setLoginFeedback({
+      error: 'Please verify your email address first. Open the link sent to your inbox, then sign in again.',
+      showResend: true,
+    });
+    await signOutUser();
+    return;
+  }
+  pendingVerifyUser = null;
+  const profile = await ensureUserProfile(user, preferredName || undefined);
+  if (!profile.active) {
+    await signOutUser();
+    throw new Error('This account has been suspended by the warehouse owner.');
+  }
+  authUser = user;
+  userProfile = profile;
+  lsSet('ss_active_staff_name', profile.displayName);
+
+  if (loginRoleSelection === 'owner' && profile.role !== 'owner') {
+    toast('Signed in as Warehouse Staff. Owner role must be granted in the Owner Portal.', 5000);
+  } else {
+    toast(`Welcome, ${profile.displayName}!`);
+  }
+
+  resetLoginPasswordField();
+  await beginAuthenticatedSession(true);
+  el('login')?.classList.remove('show');
+  startWorkspace();
+}
+
+async function doEmailAuth(e: Event): Promise<void> {
+  e.preventDefault();
+  if (signingIn) return;
+  const emailInput = el<HTMLInputElement>('loginEmail');
+  const pwInput = el<HTMLInputElement>('loginPassword');
+  const nameInput = el<HTMLInputElement>('loginDisplayName');
+  const submitBtn = el<HTMLButtonElement>('emailAuthSubmitBtn');
+  const googleBtn = el<HTMLButtonElement>('loginSubmitBtn');
+
+  const email = emailInput?.value.trim() || '';
+  const password = pwInput?.value || '';
+  const preferredName = nameInput?.value.trim() || '';
+
+  if (!email) {
+    setLoginFeedback({ error: 'Please enter your email address.' });
+    emailInput?.focus();
+    return;
+  }
+  if (!password) {
+    setLoginFeedback({ error: 'Please enter your password.' });
+    pwInput?.focus();
+    return;
+  }
+  if (emailAuthMode === 'signup' && password.length < 6) {
+    setLoginFeedback({ error: 'Password must be at least 6 characters long.' });
+    pwInput?.focus();
+    return;
+  }
+
+  signingIn = true;
+  if (submitBtn) submitBtn.disabled = true;
+  if (googleBtn) googleBtn.disabled = true;
+  setLoginFeedback({});
+
+  try {
+    if (emailAuthMode === 'signup') {
+      const user = await registerWithEmail(email, password, preferredName || undefined);
+      pendingVerifyUser = user;
+      await signOutUser();
+      resetLoginPasswordField();
+      setEmailAuthMode('signin');
+      setLoginFeedback({
+        info: `Account created! We sent a verification link to ${email}. Click the link in your inbox, then sign in with your email and password.`,
+        showResend: true,
+      });
+    } else {
+      const user = await signInWithEmail(email, password);
+      await finishAuthenticatedUser(user, preferredName);
+    }
+  } catch (err) {
+    setLoginFeedback({ error: friendlyAuthErr(err, 'Sign-in failed. Please try again.') });
+  } finally {
+    signingIn = false;
+    if (submitBtn) submitBtn.disabled = false;
+    if (googleBtn) googleBtn.disabled = false;
+  }
+}
+
+async function handleResendVerification(): Promise<void> {
+  const emailInput = el<HTMLInputElement>('loginEmail');
+  const pwInput = el<HTMLInputElement>('loginPassword');
+  const resendBtn = el<HTMLButtonElement>('resendVerifyBtn');
+  if (resendBtn) resendBtn.disabled = true;
+  try {
+    if (pendingVerifyUser) {
+      await resendVerificationEmail(pendingVerifyUser);
+      setLoginFeedback({
+        info: `Verification email sent to ${pendingVerifyUser.email || 'your inbox'}. Check spam/junk if you don't see it.`,
+        showResend: true,
+      });
+      return;
+    }
+    const email = emailInput?.value.trim() || '';
+    const password = pwInput?.value || '';
+    if (!email || !password) {
+      setLoginFeedback({ error: 'Enter your email and password first to resend the verification link.' });
+      return;
+    }
+    signingIn = true;
+    const user = await signInWithEmail(email, password);
+    if (user.emailVerified) {
+      await finishAuthenticatedUser(user, el<HTMLInputElement>('loginDisplayName')?.value.trim() || '');
+      return;
+    }
+    await resendVerificationEmail(user);
+    await signOutUser();
+    setLoginFeedback({
+      info: `Verification email sent to ${email}. Check spam/junk if you don't see it.`,
+      showResend: true,
+    });
+  } catch (err) {
+    setLoginFeedback({ error: friendlyAuthErr(err, 'Could not send verification email.') });
+  } finally {
+    signingIn = false;
+    if (resendBtn) resendBtn.disabled = false;
+  }
+}
+
+async function handleForgotPassword(): Promise<void> {
+  const emailInput = el<HTMLInputElement>('loginEmail');
+  const email = emailInput?.value.trim() || '';
+  if (!email) {
+    setLoginFeedback({ error: 'Enter your email address above, then click Forgot password?.' });
+    emailInput?.focus();
+    return;
+  }
+  try {
+    await sendPasswordReset(email);
+    setLoginFeedback({ info: `Password reset link sent to ${email}. Check your inbox to set a new password.` });
+  } catch (err) {
+    setLoginFeedback({ error: friendlyAuthErr(err, 'Could not send password reset email.') });
+  }
 }
 
 async function doGoogleLogin(): Promise<void> {
   if (signingIn) return;
-  const err = el('loginErr');
   const btn = el<HTMLButtonElement>('loginSubmitBtn');
+  const emailBtn = el<HTMLButtonElement>('emailAuthSubmitBtn');
   const nameInput = el<HTMLInputElement>('loginDisplayName');
   const preferredName = nameInput?.value.trim() || '';
 
   signingIn = true;
   if (btn) btn.disabled = true;
-  if (err) err.style.display = 'none';
+  if (emailBtn) emailBtn.disabled = true;
+  setLoginFeedback({});
 
   try {
     const user = await signInWithGoogle();
-    if (!user.emailVerified) {
-      await signOutUser();
-      throw new Error('Your Google account email must be verified before accessing SmartShelf.');
-    }
-    const profile = await ensureUserProfile(user, preferredName || undefined);
-    if (!profile.active) {
-      await signOutUser();
-      throw new Error('This account has been suspended by the warehouse owner.');
-    }
-    authUser = user;
-    userProfile = profile;
-    lsSet('ss_active_staff_name', profile.displayName);
-
-    if (loginRoleSelection === 'owner' && profile.role !== 'owner') {
-      toast('Signed in as Warehouse Staff. Owner role must be granted in the Owner Portal.', 5000);
-    } else {
-      toast(`Welcome, ${profile.displayName}!`);
-    }
-
-    await beginAuthenticatedSession(true);
-    el('login')?.classList.remove('show');
-    startWorkspace();
+    await finishAuthenticatedUser(user, preferredName);
   } catch (e) {
-    if (err) {
-      err.textContent = friendlyCloudErr(e, e instanceof Error ? e.message : 'Sign-in failed. Please try again.');
-      err.style.display = 'block';
-    }
+    setLoginFeedback({ error: friendlyAuthErr(e, 'Sign-in failed. Please try again.') });
   } finally {
     signingIn = false;
     if (btn) btn.disabled = false;
+    if (emailBtn) emailBtn.disabled = false;
   }
 }
 
@@ -1657,6 +1868,11 @@ export function initSmartShelf(): void {
     openShowcasePreview,
     showLogin,
     doGoogleLogin,
+    doEmailAuth,
+    toggleEmailAuthMode,
+    toggleLoginPasswordVisibility,
+    handleForgotPassword,
+    handleResendVerification,
     handleLogoutClick,
     openLogoutModal,
     closeLogoutModal,
